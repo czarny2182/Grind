@@ -16,3 +16,8 @@ html.embed .nav,html.embed .tabbar{display:none!important}
 html.embed .vilo-gear{display:grid;place-items:center;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;width:46px;height:46px;border-radius:50%;background:var(--g-acc);color:#160a05;box-shadow:0 6px 22px color-mix(in srgb,var(--g-acc) 45%,transparent)}
 html.embed .vilo-gear svg{width:22px;height:22px}
 html.embed .view{padding-top:0}
+
+/* bez zaznaczania tekstu i zoomu przy szybkim klikaniu */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,a,[data-act],.card,.tile,.chip{touch-action:manipulation}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
