@@ -536,6 +536,14 @@ function renderFinance() {
       ${stat('Wydatki', money(exp), '', deltaText(exp, prev.exp, m, false) || plural(tx.filter(t => t.type === 'expense').length, 'transakcja', 'transakcje', 'transakcji'), 'var(--red)')}
       ${stat('Raty kredytów', money(rates), '', `Zadłużenie: ${PLN0.format(debt)}`, 'var(--orange)')}
     </div>
+    <section class="card">
+      <div class="card-head"><h2>Szybki wpis wydatków</h2><span class="meta">wpisz i rozbij po kategoriach</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="finQ" placeholder="kebab 15, paliwo 200, netflix 43" autocapitalize="off" autocomplete="off" autocorrect="off" onkeydown="if(event.key==='Enter')finQuick()" style="flex:1;font:inherit;color:var(--label);background:var(--fill);border:1px solid var(--sep);border-radius:12px;padding:12px 14px;outline:none">
+        <button class="btn btn-tinted" onclick="finQuick()">Dodaj</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0;color:var(--label-2);font-size:12px">Sam przypisze kategorie. Kilka naraz po przecinku. Dla wplywu dopisz „+” przed kwota (np. +3000 wyplata).</p>
+    </section>
     <div class="grid two">
       ${planCard(m, rates)}
       ${budgetCard(m, tx)}
@@ -972,6 +980,7 @@ function renderDiet() {
       </div>
       <input type="date" class="btn btn-gray" style="width:auto" value="${d}" data-change="dietPick" aria-label="Wybierz dzień">`)}
 
+    ${weeklyDiet()}
     <section class="card">
       <div class="card-head"><h2>Szybki wpis</h2><span class="meta">wpisz i policz makro</span></div>
       <div style="display:flex;gap:8px;align-items:center">
@@ -2376,3 +2385,61 @@ window.dietQuick=function(){
 
 function gEnter(){const v=document.getElementById('view');if(!v)return;[...v.children].forEach((c,i)=>c.style.setProperty('--gi',Math.min(i,10)));v.classList.remove('g-enter');void v.offsetWidth;v.classList.add('g-enter');clearTimeout(window.__ge);window.__ge=setTimeout(()=>v.classList.remove('g-enter'),900);}
 setTimeout(gEnter,60);
+
+/* ===== Szybki wpis wydatkow (Finanse) ===== */
+const FINCATS=[
+ ['Jedzenie',['kebab','pizza','burger','mcdonald','kfc','obiad','kolacja','sniadanie','jedzenie','biedronka','lidl','zabka','auchan','kaufland','lunch','restauracja','sushi','spozywcze','zakupy spozywcze']],
+ ['Paliwo',['paliwo','orlen','bp','shell','lotos','tankowanie','benzyna','diesel','ron95','ron98','circle k','moya','amic']],
+ ['Papierosy',['papierosy','fajki','szlugi','gilzy','tyton','tyton','marlboro','l&m','chesterfield']],
+ ['Transport',['bilet','autobus','bus','pkp','pociag','uber','bolt','taxi','parking','mandat','komunikacja','metro','tramwaj']],
+ ['Rachunki',['prad','gaz','woda','czynsz','internet','telefon','rachunek','rachunki','abonament telefon','smieci']],
+ ['Subskrypcje',['netflix','spotify','youtube','hbo','disney','max','subskrypcja','chatgpt','claude','canva','icloud','xbox','playstation','ps plus']],
+ ['Rozrywka',['kino','cs','gra','steam','impreza','piwo','alko','alkohol','bar','klub','wodka','monster','energetyk','siloranka','koncert','bilety']],
+ ['Zdrowie',['apteka','lek','leki','lekarz','dentysta','witaminy','odzywka','bialko','kreatyna','fizjo','badania']],
+ ['Zakupy',['ubrania','buty','zalando','allegro','amazon','sklep','czesci','sinsay','reserved','house','hm','zara','elektronika']],
+ ['Mieszkanie',['meble','remont','ikea','castorama','leroy','obi','wyposazenie']],
+ ['Kredyty',['rata','kredyt','pozyczka','leasing']],
+];
+function finCatOf(note){const n=dqNorm(note);for(const[cat,kws]of FINCATS){if(kws.some(w=>n.includes(w)))return cat;}return 'Inne';}
+function finIncomeCat(note){const n=dqNorm(note);if(/wyplat|wynagrodz|pensj|pracy/.test(n))return 'Wynagrodzenie';if(/premi|bonus/.test(n))return 'Premia';if(/sprzeda|olx|vinted|sprzedaz/.test(n))return 'Sprzedaz';if(/zwrot|oddal|refund/.test(n))return 'Zwrot';return 'Inne';}
+window.finQuick=function(){
+  const el=document.getElementById('finQ');if(!el)return;const raw=el.value.trim();if(!raw)return;
+  const chunks=raw.split(/[,\n;]+/).map(s=>s.trim()).filter(Boolean);let added=0,bad=0;const t=today();
+  for(const ch of chunks){
+    const mm=ch.match(/([+\-]?)\s*(\d+(?:[.,]\d+)?)/);
+    if(!mm){bad++;continue;}
+    const amount=parseFloat(mm[2].replace(',','.'));if(!amount){bad++;continue;}
+    const income=mm[1]==='+';
+    let note=ch.replace(mm[0],'').replace(/\b(zl|zed|pln)\b/ig,'').trim();if(!note)note=income?'Wplyw':'Wydatek';
+    const category=income?finIncomeCat(note):finCatOf(note);
+    S.finance.tx.push({id:uid(),created:Date.now(),type:income?'income':'expense',amount:Math.round(amount*100)/100,category,date:t,note:note.charAt(0).toUpperCase()+note.slice(1)});
+    added++;
+  }
+  if(added)S.ui.month=t.slice(0,7);
+  save();render();
+  toast(added?('Dodano '+added+(bad?' · '+bad+' bez kwoty':'')):'Podaj kwote, np. kebab 15');
+};
+
+/* ===== Tygodniowka: kalorie i bialko w skali tygodnia ===== */
+function weeklyDiet(){
+  const G=S.diet.goals,gk=num(G.kcal)||2500,gp=num(G.p)||150;
+  const t=today(),idx=weekdayIdx(t),mon=addDays(t,-idx),sun=addDays(mon,6);
+  let kcal=0,prot=0;
+  for(let i=0;i<7;i++){const ds=addDays(mon,i);if(ds>t)break;const it=(S.diet.days[ds]||[]).filter(x=>x.eaten);kcal+=it.reduce((a,x)=>a+num(x.kcal),0);prot+=it.reduce((a,x)=>a+num(x.p),0);}
+  kcal=Math.round(kcal);prot=Math.round(prot);
+  const wbK=gk*7,wbP=gp*7,leftK=wbK-kcal,leftP=wbP-prot,daysLeft=7-idx,perDay=daysLeft>0?Math.round(leftK/daysLeft):0,over=leftK<0;
+  const bars=[...Array(7)].map((_,i)=>{const ds=addDays(mon,i),it=(S.diet.days[ds]||[]).filter(x=>x.eaten),dk=it.reduce((a,x)=>a+num(x.kcal),0),h=Math.min(100,gk?dk/gk*100:0),fut=ds>t,td=ds===t;
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end"><span style="display:block;width:100%;border-radius:6px;min-height:3px;height:'+h.toFixed(0)+'%;background:'+(fut?'rgba(127,127,127,.14)':td?'linear-gradient(var(--g-acc2),var(--g-acc))':'color-mix(in srgb,var(--g-acc) 50%,transparent)')+'"></span><small style="font-size:9px;color:var(--label-2)">'+DAYS_SHORT[i]+'</small></div>';}).join('');
+  const dd=s=>parseISO(s).getDate();
+  return '<section class="card">'
+   +'<div class="card-head"><h2>Tydzień · kalorie</h2><span class="meta">'+dd(mon)+'–'+dd(sun)+' · shuflowanie</span></div>'
+   +'<div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end">'
+   +'<div><div style="font-family:\'Bebas Neue\',Impact,sans-serif;font-size:46px;line-height:.9;color:'+(over?'var(--red)':'var(--label)')+'">'+kcal+'<span style="font-size:20px;color:var(--label-2)"> / '+wbK+'</span></div><div style="color:var(--label-2);font-size:12px">kcal w tym tygodniu</div></div>'
+   +'<div><div style="font-family:\'Bebas Neue\',Impact,sans-serif;font-size:34px;line-height:.9;color:var(--g-acc)">'+(over?'+'+Math.abs(leftK):leftK)+'</div><div style="color:var(--label-2);font-size:12px">'+(over?'ponad budżet':'zostało w tygodniu')+'</div></div>'
+   +((daysLeft>0&&!over)?'<div><div style="font-family:\'Bebas Neue\',Impact,sans-serif;font-size:34px;line-height:.9">'+perDay+'</div><div style="color:var(--label-2);font-size:12px">dziennie do niedzieli ('+daysLeft+' dni)</div></div>':'')
+   +'</div>'
+   +'<div style="height:10px;background:rgba(127,127,127,.15);border-radius:99px;overflow:hidden;margin:14px 0 2px"><span style="display:block;height:100%;width:'+Math.min(100,wbK?kcal/wbK*100:0).toFixed(1)+'%;background:linear-gradient(90deg,var(--g-acc),var(--g-acc2));border-radius:99px"></span></div>'
+   +'<div style="display:flex;gap:6px;align-items:flex-end;height:58px;margin-top:14px">'+bars+'</div>'
+   +'<div style="color:var(--label-2);font-size:13px;margin-top:10px">Białko w tygodniu: <b style="color:var(--label)">'+prot+' / '+wbP+' g</b>'+(leftP>0?' · zostało '+leftP+' g':'')+'</div>'
+   +'</section>';
+}
