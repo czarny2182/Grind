@@ -164,6 +164,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none}
   </div>
   <main class="grid" id="view"></main>
 </div>
+<iframe id="vilo" title="Finanse, dieta, trening" hidden style="position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:transparent;z-index:5"></iframe>
 <div id="flash"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -351,6 +352,30 @@ function weekStats(mon){let tt=0,td=0,hd=0,hdue=0,sl=[],w=[],mv=0,rd=0,md=[],bes
   const av=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):null;
   return{tt,td,hab:hdue?Math.round(hd/hdue*100):null,sleep:av(sl),water:av(w),mv,rd,mood:av(md),best,bestS}}
 
+/* ---------- Vilo (finanse, dieta, trening) ---------- */
+const VMAP={finanse:'finance',dieta:'diet',trening:'training'};
+function V(){try{return JSON.parse(localStorage.getItem('mojaApka.v1'))}catch(e){return null}}
+function showVilo(k){const f=$('#vilo'),top=$('.top').getBoundingClientRect().bottom;f.style.top=Math.max(0,top)+'px';f.style.height=`calc(100vh - ${Math.max(0,top)}px)`;f.style.height=`calc(100dvh - ${Math.max(0,top)}px)`;f.hidden=false;document.body.style.overflow='hidden';
+  if(f.dataset.cur===k&&f.src)return;f.dataset.cur=k;
+  if(!f.src){f.src='vilo.html?embed=1&tab='+VMAP[k]}else{try{f.contentWindow.viloGo(VMAP[k]);f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){f.src='vilo.html?embed=1&tab='+VMAP[k]}}}
+function hideVilo(){const f=$('#vilo');if(f&&!f.hidden){f.hidden=true;document.body.style.overflow=''}}
+function viloSettings(){go('finanse');setTimeout(()=>{try{$('#vilo').contentWindow.viloSettings()}catch(e){flash('Otwórz Finanse i kliknij zębatkę')}},700)}
+const zl=v=>new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN',maximumFractionDigits:0}).format(v||0);
+function viloCard(){const v=V(),t=T();
+  if(!v||!v.finance)return `<section class="card s2">${H('wallet','Kasa · jedzenie · trening')}<div class="empty">Tu pokażę podsumowanie z zakładek Finanse, Dieta i Trening. Przenieś dane z Vilo: w starym Vilo Ustawienia → eksport, tutaj Finanse → zębatka → import.</div><button class="ghost" style="margin-top:8px" onclick="go('finanse')">Otwórz Finanse ${I('arrow-right')}</button></section>`;
+  const tx=v.finance.tx||[],m=t.slice(0,7),num=x=>parseFloat(String(x??0).replace(',','.'))||0;
+  const spentT=tx.filter(x=>x.type==='expense'&&x.date===t).reduce((a,x)=>a+num(x.amount),0);
+  const spentM=tx.filter(x=>x.type==='expense'&&x.date&&x.date.startsWith(m)).reduce((a,x)=>a+num(x.amount),0);
+  const incM=tx.filter(x=>x.type==='income'&&x.date&&x.date.startsWith(m)).reduce((a,x)=>a+num(x.amount),0);
+  const items=((v.diet||{}).days||{})[t]||[],eaten=items.filter(i=>i.eaten),kcal=Math.round(eaten.reduce((a,i)=>a+num(i.kcal),0)),p=Math.round(eaten.reduce((a,i)=>a+num(i.p),0));
+  const G=(v.diet||{}).goals||{},goalK=num(G.kcal)||2500,goalP=num(G.p)||150;
+  const wd=(new Date().getDay()+6)%7,plan=(((v.training||{}).plan)||[])[wd]||{},logs=((v.training||{}).logs||[]).filter(l=>l.date===t);
+  return `<section class="card s2">${H('wallet','Kasa · jedzenie · trening','z Vilo')}
+   <div class="tiles">
+    <button class="tile" style="text-align:left;display:block" onclick="go('finanse')"><div class="num">${zl(spentT)}</div><div class="mut">wydane dziś</div><div class="mut" style="text-transform:none;letter-spacing:0;margin-top:4px">miesiąc: ${zl(spentM)}${incM?' · wpływy '+zl(incM):''}</div></button>
+    <button class="tile" style="text-align:left;display:block" onclick="go('dieta')"><div class="num">${kcal}<span style="font-size:18px;color:var(--mut)">/${goalK}</span></div><div class="mut">kcal zjedzone</div><div class="bar" style="margin-top:8px">${barW('vk',kcal/goalK*100)}</div><div class="mut" style="text-transform:none;letter-spacing:0;margin-top:4px">białko ${p}/${goalP} g</div></button>
+    <button class="tile" style="text-align:left;display:block" onclick="go('trening')"><div class="num" style="font-size:${logs.length?40:28}px">${logs.length?'ZROBIONE':(plan.name?esc(plan.name).toUpperCase():'WOLNE')}</div><div class="mut">trening dziś</div><div class="mut" style="text-transform:none;letter-spacing:0;margin-top:4px">${logs.length?logs.length+' wpis(y) w logu':plan.name?'z planu na '+DAYS[new Date().getDay()]:'brak w planie'}</div></button>
+   </div></section>`}
 /* ---------- widoki ---------- */
 function vToday(){
   const now=new Date(),today=T(),mid=midnight(),h=now.getHours();
@@ -389,6 +414,7 @@ function vToday(){
   <section class="card">${H('target','Top 3',`${top.filter(t=>t.done).length}/${top.length||3}`)}
     ${top.length?top.map(t=>`<div class="row ${t.done?'done':''}">${CK(t.done,`toggleTask('${t.id}')`,t.id)}<span class="t">${esc(t.text)}</span><button class="star on" onclick="toggleTop('${t.id}')">${I('star')}</button></div>`).join(''):`<div class="empty">Kliknij ${I('star')} przy zadaniu w planie dnia. Trzy rzeczy, które dziś muszą się wydarzyć.</div>`}
   </section>
+  ${viloCard()}
   <section class="card s2 r2">${H('clock','Plan dnia',`${tT.filter(t=>t.done).length} z ${tT.length}`)}
     ${plan||'<div class="empty">Brak zadań na dziś.</div>'}
     <div class="flex" style="margin-top:12px"><input id="todayIn" placeholder="Dodaj na dziś: obiad z Julką 14:00" onkeydown="if(event.key==='Enter')quickAdd('todayIn',T())"><button class="pri rnd" onclick="quickAdd('todayIn',T())">${I('plus')}</button></div>
@@ -515,16 +541,18 @@ function vMe(){return `<section class="card s2">${H('user','Ty')}
     <label class="flex mut"><input type="checkbox" ${S.glass?'checked':''} onchange="toggleGlass()"> Szkło</label></div></section>
   <section class="card s4">${H('database','Dane',syncTxt)}
     <div class="mut" style="margin-bottom:10px">${dbRef?'Zapisuje się samo na twoim koncie. Możesz też napisać Kirze w czacie, co zrobiłeś, a ona to tu wpisze.':'Dane siedzą tylko w tej przeglądarce na tym urządzeniu. Raz w tygodniu pobierz backup, bo jak wyczyścisz Safari, wszystko przepada.'}</div>
-    <div class="flex"><button onclick="exportData()">${I('download')} Pobierz backup</button><button onclick="document.getElementById('imp').click()">${I('upload')} Wczytaj backup</button><input id="imp" type="file" accept=".json,application/json" class="hidden" onchange="importData(this.files[0])"><button onclick="resetAll()" style="margin-left:auto">${I('trash-2')} Wyczyść wszystko</button></div></section>`}
+    <div class="flex"><button onclick="exportData()">${I('download')} Pobierz backup</button><button onclick="document.getElementById('imp').click()">${I('upload')} Wczytaj backup</button><input id="imp" type="file" accept=".json,application/json" class="hidden" onchange="importData(this.files[0])"><button onclick="resetAll()" style="margin-left:auto">${I('trash-2')} Wyczyść wszystko</button></div>
+    <div class="flex" style="margin-top:10px"><button onclick="viloSettings()">${I('wallet')} Finanse, dieta, trening: backup i import</button></div></section>`}
 function moodAvg(){const v=[];for(let i=0;i<7;i++){const m=S.mood[ymd(addDays(midnight(),-i))];if(m&&m.mood)v.push(m.mood)}
   if(v.length<2)return'Zaznaczaj codziennie, pokażę średnią z tygodnia.';const a=v.reduce((x,y)=>x+y,0)/v.length;return`Średnio z 7 dni: ${a.toFixed(1)}/5${a<2.5?' · ciężki tydzień, pogadaj z kimś':''}`}
 
-const TABS=[['dzis','sun','Dziś'],['nawyki','repeat','Nawyki'],['cele','target','Cele'],['przeglad','clipboard-check','Przegląd'],['zakupy','shopping-cart','Zakupy'],['ja','user','Ja']];
+const TABS=[['dzis','sun','Dziś'],['nawyki','repeat','Nawyki'],['cele','target','Cele'],['przeglad','clipboard-check','Przegląd'],['zakupy','shopping-cart','Zakupy'],['finanse','wallet','Finanse'],['dieta','utensils','Dieta'],['trening','dumbbell','Trening'],['ja','user','Ja']];
 function render(){
   $('#tabs').innerHTML=TABS.map(([k,ic,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${I(ic)}${l}</button>`).join('');
   const now=new Date();$('#clock').innerHTML=`<b>${pad(now.getHours())}:${pad(now.getMinutes())}</b><br>${DS[now.getDay()]} ${now.getDate()} ${MSH[now.getMonth()].toLowerCase()}<br><span id="sync">${syncTxt}</span>`;
   const ae=document.activeElement,fid=ae&&ae.id,val=ae&&ae.value,ss=ae&&ae.selectionStart;
-  const v=$('#view');v.innerHTML=tab==='dzis'?vToday():tab==='nawyki'?vHabits():tab==='cele'?vGoals():tab==='przeglad'?vReview():tab==='zakupy'?vGroceries():vMe();
+  if(VMAP[tab]){$('#view').innerHTML='';showVilo(tab)}else hideVilo();
+  const v=$('#view');v.innerHTML=VMAP[tab]?'':tab==='dzis'?vToday():tab==='nawyki'?vHabits():tab==='cele'?vGoals():tab==='przeglad'?vReview():tab==='zakupy'?vGroceries():vMe();
   if(prevTab!==tab){v.classList.remove('enter');void v.offsetWidth;[...v.children].forEach((c,i)=>c.style.setProperty('--i',i));v.classList.add('enter');prevTab=tab}else v.classList.remove('enter');
   if(fid&&fid!=='wordIn'){const el=document.getElementById(fid);if(el&&(el.tagName==='TEXTAREA'||el.tagName==='INPUT')&&el.type!=='date'&&el.type!=='number'){el.value=val;el.focus();try{el.setSelectionRange(ss,ss)}catch(e){}}}
   try{if(window.lucide)lucide.createIcons({attrs:{'stroke-width':2.2}})}catch(e){}
@@ -541,8 +569,10 @@ function render(){
 function go(k){tab=k;render();scrollTo({top:0,behavior:'smooth'})}
 function applyLook(){const t=THEMES[S.theme]||THEMES.zar,r=document.documentElement.style;
   ['bg','bg2','acc','acc2'].forEach(k=>r.setProperty('--'+k,t[k]));r.setProperty('--txt',t.txt||'#f4efe9');r.setProperty('--mut',t.mut||'#8f857c');r.setProperty('--line',t.line||'rgba(255,255,255,.07)');
-  r.setProperty('--r',S.radius+'px');document.body.classList.toggle('noglass',!S.glass);document.body.classList.toggle('light',!!t.light)}
+  r.setProperty('--r',S.radius+'px');document.body.classList.toggle('noglass',!S.glass);document.body.classList.toggle('light',!!t.light);try{const f=document.getElementById('vilo');f&&f.contentWindow&&f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){}}
 applyLook();render();initCloud();
+addEventListener('resize',()=>{if(VMAP[tab])showVilo(tab)});
+addEventListener('storage',e=>{if(e.key==='mojaApka.v1'&&tab==='dzis')render()});
 setInterval(()=>{const ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return;render()},60000);
 </script>
 </body>
