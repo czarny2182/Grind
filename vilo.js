@@ -13,6 +13,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
 const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+let __vwsync=false;
 const pad = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
@@ -2189,6 +2190,7 @@ const actions = {
     commit();
     const goal = num(S.diet.goals.water) || 2500;
     if (num(d.ml) > 0 && v >= goal && v - num(d.ml) < goal) toast('💧 Cel nawodnienia osiągnięty!');
+    if(!__vwsync)pushWaterToGrind(day);
   },
   timerStart: d => timerStart(+d.s),
   timerAdd: d => { TIMER.end += +d.s * 1000; TIMER.total += +d.s * 1000; if (!TIMER.iv) timerStart(Math.ceil((TIMER.end - Date.now()) / 1000)); else timerTick(); },
@@ -2305,7 +2307,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && applyRecurring()) commit();
 });
 
-window.viloGo = t => { S.ui.tab = t; save(); render(); const _v=document.getElementById('view'); if(_v)_v.scrollTop = 0; gEnter(); };
+window.viloGo = t => { S.ui.tab = t; save(); render(); const _v=document.getElementById('view'); if(_v)_v.scrollTop = 0; };
 window.viloSettings = () => settingsSheet();
 
 
@@ -2384,7 +2386,7 @@ window.dietQuick=function(){
 };
 
 function gEnter(){const v=document.getElementById('view');if(!v)return;[...v.children].forEach((c,i)=>c.style.setProperty('--gi',Math.min(i,10)));v.classList.remove('g-enter');void v.offsetWidth;v.classList.add('g-enter');clearTimeout(window.__ge);window.__ge=setTimeout(()=>v.classList.remove('g-enter'),900);}
-setTimeout(gEnter,60);
+
 
 /* ===== Szybki wpis wydatkow (Finanse) ===== */
 const FINCATS=[
@@ -2443,3 +2445,8 @@ function weeklyDiet(){
    +'<div style="color:var(--label-2);font-size:13px;margin-top:10px">Białko w tygodniu: <b style="color:var(--label)">'+prot+' / '+wbP+' g</b>'+(leftP>0?' · zostało '+leftP+' g':'')+'</div>'
    +'</section>';
 }
+
+/* --- synchronizacja wody z GRIND (szklanki<->ml, 250ml/szklanka) --- */
+function pushWaterToGrind(day){try{if(window.parent&&window.parent!==window)window.parent.postMessage({__viloWater:1,date:day,ml:num((S.diet.water||{})[day])},'*');}catch(e){}}
+window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m!=='object'||!m.__grindWater)return;__vwsync=true;try{if(!S.diet.water)S.diet.water={};if(+m.ml>0)S.diet.water[m.date]=+m.ml;else delete S.diet.water[m.date];commit();}finally{__vwsync=false;}});
+setTimeout(()=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({__viloHello:1,date:today(),ml:num((S.diet.water||{})[today()])},'*');}catch(e){}},300);
