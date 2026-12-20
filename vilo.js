@@ -2296,7 +2296,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && applyRecurring()) commit();
 });
 
-window.viloGo = t => { S.ui.tab = t; save(); render(); $('#view').scrollTop = 0; };
+window.viloGo = t => { S.ui.tab = t; save(); render(); const _v=document.getElementById('view'); if(_v)_v.scrollTop = 0; gEnter(); };
 window.viloSettings = () => settingsSheet();
 
 
@@ -2373,3 +2373,6 @@ window.dietQuick=function(){
   save();render();
   toast(added?('Dodano '+added+' do: '+meal+(unknown.length?' · nie znam: '+unknown.join(', '):'')):('Nie rozpoznałem: '+unknown.join(', ')));
 };
+
+function gEnter(){const v=document.getElementById('view');if(!v)return;[...v.children].forEach((c,i)=>c.style.setProperty('--gi',Math.min(i,10)));v.classList.remove('g-enter');void v.offsetWidth;v.classList.add('g-enter');clearTimeout(window.__ge);window.__ge=setTimeout(()=>v.classList.remove('g-enter'),900);}
+setTimeout(gEnter,60);

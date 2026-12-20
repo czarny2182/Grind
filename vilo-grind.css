@@ -21,3 +21,16 @@ html.embed .view{padding-top:0}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,a,[data-act],.card,.tile,.chip{touch-action:manipulation}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* --- bogatszy wyglad w stylu GRIND --- */
+html.embed .view{background:radial-gradient(1000px 420px at 100% -30px,color-mix(in srgb,var(--g-acc2) 9%,transparent),transparent 60%),radial-gradient(900px 480px at -4% -20px,color-mix(in srgb,var(--g-acc) 13%,transparent),transparent 55%)}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))!important;border:1px solid var(--sep)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 10px 30px rgba(0,0,0,.28)!important;border-radius:18px!important}
+.g-light .card{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.5))!important;box-shadow:0 8px 24px rgba(0,0,0,.08)!important}
+.title-bar h1{background:linear-gradient(92deg,var(--g-txt),color-mix(in srgb,var(--g-acc) 72%,var(--g-txt)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{transition:transform .14s cubic-bezier(.2,.8,.2,1),filter .2s,background .2s,border-color .2s!important}
+.btn:active{transform:scale(.94)}
+.btn-tinted,.big-add{color:#160a05!important;background:linear-gradient(135deg,var(--g-acc),var(--g-acc2))!important;border:0!important;font-weight:700!important;box-shadow:0 5px 16px color-mix(in srgb,var(--g-acc) 30%,transparent)!important}
+.progress span,.split span{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--g-acc) 45%,transparent))}
+.rings{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--g-acc) 30%,transparent))}
+@keyframes gRise{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+#view.g-enter>*{animation:gRise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--gi,0)*55ms)}
