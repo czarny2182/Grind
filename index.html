@@ -178,8 +178,10 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 .wkrow-head{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:16px 2px 6px}
 .wkrow+.wkrow{border-top:1px solid var(--line);padding-top:2px}
-.wkrow.anim{animation:calDrop .42s var(--ease) both;animation-delay:calc(var(--wi,0)*70ms)}
-@keyframes calDrop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.wkrow{transition:transform .5s var(--ease)}
+.wkrow.anim{animation:rise .5s var(--ease) both;animation-delay:calc(var(--wi,0)*80ms)}
+.wkrow.calOut{animation:fall .44s var(--ease) forwards;animation-delay:calc(var(--wi,0)*60ms);pointer-events:none}
+@keyframes fall{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px) scale(.985)}}
 </style>
 </head>
 <body>
@@ -578,7 +580,10 @@ function weekGrid(mon,today){let c='';for(let i=0;i<7;i++){const d=addDays(mon,i
   c+=`<div class="wcol ${ds===today?'td':''}" data-date="${ds}"><h4>${DS[d.getDay()].toUpperCase()} ${d.getDate()}<small>${ts.length?ts.filter(t=>t.done).length+'/'+ts.length:''}</small></h4>
   ${ts.map(t=>`<div class="wt ${t.done?'done':''}" data-id="${t.id}">${CK(t.done,`toggleTask('${t.id}')`,t.id)}<span class="t">${t.time?`<span class="tm">${t.time}</span> `:''}${esc(t.text)}</span><button class="x" style="font-size:12px" onclick="delTask('${t.id}')">${I('x')}</button></div>`).join('')||'<div class="empty" style="font-size:12px">—</div>'}</div>`;}
   return `<div class="week">${c}</div>`;}
-function toggleCal(){calExp=!calExp;calAnim=true;render();setTimeout(()=>{calAnim=false},80);}
+function toggleCal(){
+  if(calExp){const rows=[...document.querySelectorAll('#view .wkrow')];let any=false;rows.forEach((r,i)=>{if(i>0){r.style.setProperty('--wi',rows.length-1-i);r.classList.add('calOut');any=true;}});
+    if(any){setTimeout(()=>{calExp=false;calAnim=false;render()},560);}else{calExp=false;render();}}
+  else{calExp=true;calAnim=true;render();setTimeout(()=>{calAnim=false},80);}}
 const TABS=[['dzis','sun','Dziś'],['nawyki','repeat','Nawyki'],['cele','target','Cele'],['przeglad','clipboard-check','Przegląd'],['zakupy','shopping-cart','Zakupy'],['finanse','wallet','Finanse'],['dieta','utensils','Dieta'],['trening','dumbbell','Trening'],['ja','user','Ja']];
 function render(){
   {const tabsEl=$('#tabs');if(!tabsEl.dataset.built){tabsEl.dataset.built='1';tabsEl.innerHTML='<div class="tab-ind"></div>'+TABS.map(([k,ic,l])=>`<button data-k="${k}" onclick="go('${k}')">${I(ic)}${l}</button>`).join('');}tabsEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===tab));}
