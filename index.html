@@ -175,6 +175,11 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 #undo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(24px);opacity:0;display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);padding:9px 10px 9px 16px;border-radius:14px;z-index:40;box-shadow:0 12px 32px rgba(0,0,0,.55);transition:opacity .3s var(--ease),transform .3s var(--ease);pointer-events:none;font-size:14px;max-width:calc(100vw - 32px)}
 #undo.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #undo button{background:var(--acc);color:#160a05;border:0;border-radius:10px;padding:7px 13px;font-weight:700;font-size:13px;flex:none}
+
+.wkrow-head{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:16px 2px 6px}
+.wkrow+.wkrow{border-top:1px solid var(--line);padding-top:2px}
+.wkrow.anim{animation:calDrop .42s var(--ease) both;animation-delay:calc(var(--wi,0)*70ms)}
+@keyframes calDrop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -289,7 +294,7 @@ function parseGrocery(raw){let s=raw.trim(),qty='';let m;
   return{name:s,qty}}
 
 /* ---------- akcje ---------- */
-let tab='dzis',prevTab=null,wk=0,rwk=0,yearView=Math.max(2027,new Date().getFullYear()),newHabitDays=[1,2,3,4,5,6,0],showHabForm=false,lastMove=0,editWord=false,popId=null,pendingDrop=null;
+let tab='dzis',prevTab=null,wk=0,rwk=0,yearView=Math.max(2027,new Date().getFullYear()),newHabitDays=[1,2,3,4,5,6,0],showHabForm=false,lastMove=0,editWord=false,popId=null,pendingDrop=null,calExp=false,calAnim=false;
 function commit(){save();render()}
 function addTask(raw,defDate){const p=parseNL(raw);if(!p.text)return null;const t={id:uid(),text:p.text,date:p.date||defDate||null,time:p.time,done:false,top:false};S.tasks.push(t);return t}
 function dump(){const ta=$('#dumpTxt');const parts=ta.value.split(/\n|;|,(?!\d)/).map(s=>s.trim()).filter(Boolean);if(!parts.length)return;
@@ -520,9 +525,8 @@ function vGoals(){const today=T(),jan=new Date(yearView,0,1),off=(jan.getDay()+6
     <div class="yg">${cells}</div></section>`}
 function vReview(){const mid=midnight(),today=T(),mon=addDays(monOf(mid),rwk*7),sun=addDays(mon,6),wkey=ymd(mon),st=weekStats(mon),prev=weekStats(addDays(mon,-7)),R=S.reviews[wkey]||{};
   const diff=(a,b,u='')=>a==null||b==null?'':(a-b>=0?`<span style="color:var(--ok)">▲ ${Math.abs(a-b).toFixed(u?1:0)}${u}</span>`:`<span style="color:var(--acc)">▼ ${Math.abs(a-b).toFixed(u?1:0)}${u}</span>`);
-  let cols='';for(let i=0;i<7;i++){const d=addDays(mon,i),ds=ymd(d),ts=S.tasks.filter(t=>t.date===ds).sort(byTime);
-    cols+=`<div class="wcol ${ds===today?'td':''}" data-date="${ds}"><h4>${DS[d.getDay()].toUpperCase()} ${d.getDate()}<small>${ts.length?ts.filter(t=>t.done).length+'/'+ts.length:''}</small></h4>
-    ${ts.map(t=>`<div class="wt ${t.done?'done':''}" data-id="${t.id}">${CK(t.done,`toggleTask('${t.id}')`,t.id)}<span class="t">${t.time?`<span class="tm">${t.time}</span> `:''}${esc(t.text)}</span><button class="x" style="font-size:12px" onclick="delTask('${t.id}')">${I('x')}</button></div>`).join('')||'<div class="empty" style="font-size:12px">—</div>'}</div>`}
+  const nWeeks=calExp?4:1;let weeksHTML='';
+  for(let w=0;w<nWeeks;w++){const mw=addDays(mon,w*7),sw=addDays(mw,6);weeksHTML+=`<div class="wkrow ${(calAnim&&w>0)?'anim':''}" style="--wi:${w}">${nWeeks>1?`<div class="wkrow-head">${mw.getDate()}.${pad(mw.getMonth()+1)} – ${sw.getDate()}.${pad(sw.getMonth()+1)}${w===0?' · ten tydzień':''}</div>`:''}${weekGrid(mw,today)}</div>`;}
   const isSun=new Date().getDay()===0&&rwk===0;
   return `<section class="card s4 ${isSun?'hero':''}">${H('clipboard-check','Przegląd tygodnia',`${mon.getDate()}.${pad(mon.getMonth()+1)} – ${sun.getDate()}.${pad(sun.getMonth()+1)}`)}
     <div class="flex" style="margin-bottom:12px"><button class="ghost rnd" onclick="rwk--;render()">${I('chevron-left')}</button><button class="ghost" onclick="rwk=0;render()">ten tydzień</button><button class="ghost rnd" onclick="rwk++;render()">${I('chevron-right')}</button>${isSun?`<span class="greet" style="margin-left:auto">Niedziela. Czas na przegląd, 5 minut.</span>`:''}</div>
@@ -542,10 +546,10 @@ function vReview(){const mid=midnight(),today=T(),mon=addDays(monOf(mid),rwk*7),
   <section class="card s2">${H('gauge','Ocena tygodnia',R.score?R.score+'/10':'')}
     <div class="emo" style="flex-wrap:wrap">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button class="${R.score===i?'on':''}" style="font-size:14px;font-family:var(--mono);min-width:34px" onclick="setReview('${wkey}','score',${i})">${i}</button>`).join('')}</div>
     <div class="mut" style="margin-top:10px">${R.score?R.score>=8?'Mocny tydzień. Powtórz to.':R.score>=5?'Solidnie. Jedna poprawka i będzie lepiej.':'Słaby tydzień się zdarza. Ważne, że go rozliczyłeś.':'Oceń szczerze, nikt nie patrzy.'}</div></section>
-  <section class="card s4">${H('calendar-days','Kalendarz tygodnia')}
-    <div class="flex" style="margin-bottom:12px"><input id="weekIn" placeholder="Pisz jak mówisz: dentysta wtorek 16:00 · urodziny Filipa 14.01" onkeydown="if(event.key==='Enter')quickAdd('weekIn',T())"><button class="pri" onclick="quickAdd('weekIn',T())">${I('plus')} Dodaj</button></div>
-    <p class="mut" style="margin:-2px 0 10px;font-size:12px">Przytrzymaj zadanie i przeciągnij na inny dzień, aby zmienić termin.</p>
-    <div class="week">${cols}</div></section>`}
+  <section class="card s4">${H('calendar-days','Kalendarz',calExp?'4 tygodnie naprzód':'ten tydzień')}
+    <div class="flex" style="margin-bottom:12px"><input id="weekIn" placeholder="Pisz jak mówisz: dentysta wtorek 16:00 · urodziny Filipa 14.01" onkeydown="if(event.key==='Enter')quickAdd('weekIn',T())"><button class="pri" onclick="quickAdd('weekIn',T())">${I('plus')} Dodaj</button><button class="ghost" onclick="toggleCal()" style="margin-left:auto">${calExp?I('chevrons-up')+' Zwiń':I('chevrons-down')+' Rozwiń'}</button></div>
+    <p class="mut" style="margin:-2px 0 10px;font-size:12px">Przytrzymaj zadanie i przeciągnij na inny dzień${calExp?', też na przyszłe tygodnie':''}, aby zmienić termin.</p>
+    ${weeksHTML}</section>`}
 function vGroceries(){const left=S.groceries.filter(g=>!g.done).length,bought=S.groceries.length-left;
   const cats=GCATS.map(([k,l,ic])=>{const its=S.groceries.filter(g=>g.cat===k).sort((a,b)=>a.done-b.done);if(!its.length)return'';
     return `<section class="card">${H(ic,l,`${its.filter(g=>!g.done).length}`)}${its.map(g=>`<div class="gitem ${g.done?'done':''}">${CK(g.done,`toggleGrocery('${g.id}')`,g.id)}<span class="t">${esc(g.name)}</span>${g.qty?`<span class="qty">${esc(g.qty)}</span>`:''}<button class="x" onclick="delGrocery('${g.id}')">${I('x')}</button></div>`).join('')}</section>`}).join('');
@@ -570,10 +574,15 @@ function vMe(){return `<section class="card s2">${H('user','Ty')}
 function moodAvg(){const v=[];for(let i=0;i<7;i++){const m=S.mood[ymd(addDays(midnight(),-i))];if(m&&m.mood)v.push(m.mood)}
   if(v.length<2)return'Zaznaczaj codziennie, pokażę średnią z tygodnia.';const a=v.reduce((x,y)=>x+y,0)/v.length;return`Średnio z 7 dni: ${a.toFixed(1)}/5${a<2.5?' · ciężki tydzień, pogadaj z kimś':''}`}
 
+function weekGrid(mon,today){let c='';for(let i=0;i<7;i++){const d=addDays(mon,i),ds=ymd(d),ts=S.tasks.filter(t=>t.date===ds).sort(byTime);
+  c+=`<div class="wcol ${ds===today?'td':''}" data-date="${ds}"><h4>${DS[d.getDay()].toUpperCase()} ${d.getDate()}<small>${ts.length?ts.filter(t=>t.done).length+'/'+ts.length:''}</small></h4>
+  ${ts.map(t=>`<div class="wt ${t.done?'done':''}" data-id="${t.id}">${CK(t.done,`toggleTask('${t.id}')`,t.id)}<span class="t">${t.time?`<span class="tm">${t.time}</span> `:''}${esc(t.text)}</span><button class="x" style="font-size:12px" onclick="delTask('${t.id}')">${I('x')}</button></div>`).join('')||'<div class="empty" style="font-size:12px">—</div>'}</div>`;}
+  return `<div class="week">${c}</div>`;}
+function toggleCal(){calExp=!calExp;calAnim=true;render();setTimeout(()=>{calAnim=false},80);}
 const TABS=[['dzis','sun','Dziś'],['nawyki','repeat','Nawyki'],['cele','target','Cele'],['przeglad','clipboard-check','Przegląd'],['zakupy','shopping-cart','Zakupy'],['finanse','wallet','Finanse'],['dieta','utensils','Dieta'],['trening','dumbbell','Trening'],['ja','user','Ja']];
 function render(){
   {const tabsEl=$('#tabs');if(!tabsEl.dataset.built){tabsEl.dataset.built='1';tabsEl.innerHTML='<div class="tab-ind"></div>'+TABS.map(([k,ic,l])=>`<button data-k="${k}" onclick="go('${k}')">${I(ic)}${l}</button>`).join('');}tabsEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===tab));}
-  const now=new Date();$('#clock').innerHTML=`<b>${pad(now.getHours())}:${pad(now.getMinutes())}</b><br>${DS[now.getDay()]} ${now.getDate()} ${MSH[now.getMonth()].toLowerCase()}<br><span id="sync">${syncTxt}</span>`;
+  const now=new Date();$('#clock').innerHTML=`<b>${pad(now.getHours())}:${pad(now.getMinutes())}</b><br>${DS[now.getDay()]} ${now.getDate()} ${MSH[now.getMonth()].toLowerCase()}`;
   const ae=document.activeElement,fid=ae&&ae.id,val=ae&&ae.value,ss=ae&&ae.selectionStart;
   if(VMAP[tab]){$('#view').innerHTML='';showVilo(tab)}else hideVilo();
   const v=$('#view');v.innerHTML=VMAP[tab]?'':tab==='dzis'?vToday():tab==='nawyki'?vHabits():tab==='cele'?vGoals():tab==='przeglad'?vReview():tab==='zakupy'?vGroceries():vMe();
