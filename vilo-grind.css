@@ -1,8 +1,8 @@
 :root:root:root{color-scheme:dark;
 --g-acc:#ff5a1f;--g-acc2:#ffb347;--g-txt:#f4efe9;--g-mut:#8f857c;--g-bg2:#161210;--g-line:rgba(255,255,255,.07);
---bg:transparent;--card:rgba(255,255,255,.04);--card-2:rgba(255,255,255,.06);--sheet-bg:var(--g-bg2);--group:rgba(255,255,255,.06);
+--bg:transparent;--card:rgba(255,255,255,.04);--card-2:rgba(127,127,127,.07);--sheet-bg:var(--g-bg2);--group:rgba(127,127,127,.07);
 --label:var(--g-txt);--label-2:color-mix(in srgb,var(--g-txt) 58%,transparent);--label-3:color-mix(in srgb,var(--g-txt) 30%,transparent);
---sep:var(--g-line);--fill:rgba(255,255,255,.08);--fill-2:rgba(255,255,255,.05);--seg-on:color-mix(in srgb,var(--g-acc) 45%,#2a1d16);--nav:transparent;
+--sep:var(--g-line);--fill:rgba(0,0,0,.28);--fill-2:rgba(0,0,0,.15);--seg-on:color-mix(in srgb,var(--g-acc) 45%,#2a1d16);--nav:transparent;
 --blue:var(--g-acc);--orange:var(--g-acc2);--radius:16px;--shadow:none}
 :root:root:root.g-light{color-scheme:light;--card:rgba(255,255,255,.6);--card-2:rgba(0,0,0,.04);--group:rgba(255,255,255,.7);--fill:rgba(0,0,0,.06);--fill-2:rgba(0,0,0,.04);--seg-on:#fff}
 html,body{background:transparent!important}
@@ -10,7 +10,7 @@ body::before{background:transparent!important}
 .card{border:1px solid var(--sep);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015))!important;box-shadow:none!important}
 .g-light .card{background:rgba(255,255,255,.6)!important}
 .title-bar h1{font-family:"Bebas Neue",Impact,"Arial Narrow Bold",sans-serif;font-weight:400;font-size:52px;letter-spacing:.02em;line-height:.95;text-transform:uppercase}
-.card-head h2{font-family:ui-monospace,Menlo,monospace;font-size:12px!important;letter-spacing:.14em;text-transform:uppercase;color:var(--label-2);font-weight:700}
+.card-head h2{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:11px!important;letter-spacing:.14em;text-transform:uppercase;color:var(--g-mut);font-weight:700}
 html.embed .nav,html.embed .tabbar{display:none!important}
 .vilo-gear{display:none}
 html.embed .vilo-gear{display:grid;place-items:center;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;width:46px;height:46px;border-radius:50%;background:var(--g-acc);color:#160a05;box-shadow:0 6px 22px color-mix(in srgb,var(--g-acc) 45%,transparent)}
@@ -23,9 +23,10 @@ button,a,[data-act],.card,.tile,.chip{touch-action:manipulation}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
 /* --- bogatszy wyglad w stylu GRIND --- */
-html.embed .view{background:radial-gradient(1000px 420px at 100% -30px,color-mix(in srgb,var(--g-acc2) 9%,transparent),transparent 60%),radial-gradient(900px 480px at -4% -20px,color-mix(in srgb,var(--g-acc) 13%,transparent),transparent 55%)}
-.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))!important;border:1px solid var(--sep)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 10px 30px rgba(0,0,0,.28)!important;border-radius:18px!important}
-.g-light .card{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.5))!important;box-shadow:0 8px 24px rgba(0,0,0,.08)!important}
+html.embed .view{background:none!important}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015))!important;border:1px solid var(--g-line)!important;box-shadow:none!important;border-radius:var(--g-r,16px)!important}
+.g-light .card{background:rgba(255,255,255,.55)!important;box-shadow:none!important}
+.g-noglass .card{background:var(--g-bg2)!important}
 .title-bar h1{background:linear-gradient(92deg,var(--g-txt),color-mix(in srgb,var(--g-acc) 72%,var(--g-txt)));-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{transition:transform .14s cubic-bezier(.2,.8,.2,1),filter .2s,background .2s,border-color .2s!important}
 .btn:active{transform:scale(.94)}
@@ -34,3 +35,8 @@ html.embed .view{background:radial-gradient(1000px 420px at 100% -30px,color-mix
 .rings{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--g-acc) 30%,transparent))}
 @keyframes gRise{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
 #view.g-enter>*{animation:gRise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--gi,0)*55ms)}
+
+/* --- pola i inputy 1:1 z GRIND --- */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{background:rgba(0,0,0,.28)!important;border:1px solid var(--g-line)!important;border-radius:10px!important;color:var(--g-txt)}
+.g-light input:not([type=checkbox]):not([type=radio]):not([type=range]),.g-light textarea,.g-light select{background:rgba(255,255,255,.7)!important}
+:root:root:root.g-light{--card-2:rgba(127,127,127,.07);--group:rgba(255,255,255,.55);--fill:rgba(0,0,0,.06);--fill-2:rgba(0,0,0,.04)}

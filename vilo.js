@@ -985,10 +985,10 @@ function renderDiet() {
     <section class="card">
       <div class="card-head"><h2>Szybki wpis</h2><span class="meta">wpisz i policz makro</span></div>
       <div style="display:flex;gap:8px;align-items:center">
-        <input id="dietQ" placeholder="ryba 340, ryż 60, masło 10" autocapitalize="off" autocomplete="off" autocorrect="off" style="flex:1;font:inherit;color:var(--label);background:var(--fill);border:1px solid var(--sep);border-radius:12px;padding:12px 14px;outline:none" onkeydown="if(event.key==='Enter')dietQuick()">
+        <input id="dietQ" placeholder="jajko 3, tymbark 300, kebab, snickers" autocapitalize="off" autocomplete="off" autocorrect="off" style="flex:1;font:inherit;color:var(--label);background:var(--fill);border:1px solid var(--sep);border-radius:12px;padding:12px 14px;outline:none" onkeydown="if(event.key==='Enter')dietQuick()">
         <button class="btn btn-tinted" onclick="dietQuick()">Dodaj</button>
       </div>
-      <p class="hint" style="margin:8px 0 0;color:var(--label-2);font-size:12px">Rozpoznaje popularne produkty i liczy makro z gramów. Trafia do posiłku wg pory dnia. Kilka rzeczy po przecinku.</p>
+      <p class="hint" style="margin:8px 0 0;color:var(--label-2);font-size:12px">Zna kilkaset polskich produktów i marek oraz twoje „Moje produkty”. Gramy, ml, litry albo sztuki (jajko 2, piwo 1). „woda 500” dolewa do nawodnienia. Kilka rzeczy po przecinku.</p>
     </section>
 
     <div class="grid two-wide">
@@ -2313,6 +2313,243 @@ window.viloSettings = () => settingsSheet();
 
 /* ===== Szybki wpis do diety (GRIND) ===== */
 const FOODDB=[
+ /* ===== rozszerzona baza (na 100 g / 100 ml; u = waga sztuki/porcji; d = napój; w = woda) ===== */
+ {n:['jajko','jajka','jaja','jajo'],m:[143,13,10,1],u:60},
+ {n:['jajecznica'],m:[180,11,14,1],u:150},
+ {n:['jajko sadzone','sadzone'],m:[196,14,15,1],u:60},
+ {n:['omlet'],m:[154,11,11,1],u:150},
+ {n:['banan','banany'],m:[90,1.1,0.3,23],u:120},
+ {n:['jabłko','jablko','jabłka'],m:[52,0.3,0.2,14],u:180},
+ {n:['skyr','skyr piątnica','skyr naturalny'],m:[63,11,0.2,4],u:150},
+ /* --- napoje --- */
+ {n:['woda','woda mineralna','woda gazowana','żywiec zdrój','kropla beskidu','cisowianka','muszynianka','nałęczowianka'],m:[0,0,0,0],u:500,d:1,w:1},
+ {n:['tymbark','tymbark jabłko mięta','tymbark jabłko-mięta','tymbark pomarańcza','tymbark multiwitamina','tymbark czerwone owoce','napój tymbark'],m:[44,0.1,0,10.6],u:500,d:1},
+ {n:['tymbark kartonik','kartonik'],m:[44,0.1,0,10.6],u:200,d:1},
+ {n:['kubuś','kubus','kubuś marchew'],m:[50,0.3,0,12],u:300,d:1},
+ {n:['sok','hortex','sok pomarańczowy','sok jabłkowy','sok multiwitamina','fortuna'],m:[45,0.4,0,10.5],u:250,d:1},
+ {n:['coca cola','coca-cola','cola','koka kola','pepsi'],m:[42,0,0,10.6],u:500,d:1},
+ {n:['cola zero','coca cola zero','coca-cola zero','pepsi max','pepsi zero','cola light'],m:[0.3,0,0,0],u:500,d:1},
+ {n:['fanta','mirinda','oranżada','oranzada'],m:[38,0,0,9.1],u:500,d:1},
+ {n:['sprite','7up','7 up'],m:[20,0,0,4.8],u:500,d:1},
+ {n:['red bull','redbull','redbul'],m:[46,0,0,11],u:250,d:1},
+ {n:['red bull sugarfree','red bull zero','redbull zero'],m:[3,0,0,0],u:250,d:1},
+ {n:['monster','monster energy','monster mango'],m:[47,0,0,11],u:500,d:1},
+ {n:['monster ultra','monster zero','monster white'],m:[1,0,0,0.9],u:500,d:1},
+ {n:['tiger','tiger energy','black energy','energetyk','energy drink','burn','rockstar','dzik'],m:[45,0,0,11],u:250,d:1},
+ {n:['oshee','izotonik','isotonic','powerade','gatorade'],m:[24,0,0,6],u:500,d:1},
+ {n:['lipton','ice tea','nestea','herbata mrożona','fuzetea','fuze tea'],m:[19,0,0,4.6],u:500,d:1},
+ {n:['kawa','kawa czarna','espresso','americano'],m:[2,0.1,0,0.3],u:250,d:1},
+ {n:['kawa z mlekiem','latte','cafe latte','flat white'],m:[55,3,2.8,4.5],u:300,d:1},
+ {n:['cappuccino','kapuczino'],m:[45,2.5,2.3,3.8],u:200,d:1},
+ {n:['kawa mrożona','frappe','frappuccino'],m:[80,2,3,12],u:300,d:1},
+ {n:['herbata','herbata zielona','herbata czarna','mięta'],m:[1,0,0,0.2],u:250,d:1},
+ {n:['herbata z cukrem'],m:[16,0,0,4],u:250,d:1},
+ {n:['kakao','gorąca czekolada','goraca czekolada'],m:[80,3.5,3,10],u:250,d:1},
+ {n:['mleko','mleko łaciate'],m:[50,3.4,2,4.8],u:250,d:1},
+ {n:['mleko 3,2%','mleko 3,2','mleko 3.2','mleko pełne'],m:[60,3.2,3.2,4.7],u:250,d:1},
+ {n:['mleko 2%','mleko 2'],m:[50,3.3,2,4.8],u:250,d:1},
+ {n:['mleko 0,5%','mleko 0,5','mleko 0.5','mleko chude'],m:[37,3.4,0.5,4.9],u:250,d:1},
+ {n:['mleko owsiane','napój owsiany','mleko roślinne','mleko migdałowe','alpro'],m:[45,0.6,1.5,7],u:250,d:1},
+ {n:['mleko sojowe','napój sojowy'],m:[39,3.3,1.8,2.5],u:250,d:1},
+ {n:['jogurt pitny','jogurt do picia'],m:[75,3,1.5,12],u:250,d:1},
+ {n:['skyr pitny'],m:[60,9,0.5,5],u:300,d:1},
+ {n:['piwo','piwko','browar','tyskie','żubr','zubr','lech','harnaś','harnas','perła','perla','warka','okocim','kozel','żywiec piwo','heineken','carlsberg','desperados','tatra','książęce','ksiazece'],m:[43,0.4,0,3.4],u:500,d:1},
+ {n:['piwo bezalkoholowe','piwo 0','piwo 0%','bezalkoholowe'],m:[24,0.3,0,5.5],u:500,d:1},
+ {n:['radler','piwo smakowe','somersby','cydr'],m:[42,0.3,0,8],u:500,d:1},
+ {n:['wino','wino czerwone','wino białe','wino różowe','prosecco'],m:[83,0.1,0,2.6],u:150,d:1},
+ {n:['wódka','wodka','czysta','shot'],m:[231,0,0,0],u:50,d:1},
+ {n:['whisky','whiskey','jack daniels','jameson','rum','gin','jägermeister','jager'],m:[250,0,0,1],u:40,d:1},
+ /* --- nabiał --- */
+ {n:['actimel'],m:[75,2.8,1.6,11.6],u:100},
+ {n:['danio','serek danio'],m:[100,7,2.6,13],u:140},
+ {n:['monte'],m:[175,3.6,10.8,16],u:100},
+ {n:['jogobella','jogurt owocowy','bakoma','jogurt bakoma','jogurt truskawkowy','fantasia'],m:[95,3,2.6,15],u:150},
+ {n:['jogurt grecki','jogurt typu greckiego'],m:[125,4,10,4],u:150},
+ {n:['serek wiejski','serek ziarnisty','twarożek ziarnisty'],m:[97,11,5,2],u:200},
+ {n:['serek wiejski lekki'],m:[70,12,2,2.5],u:200},
+ {n:['serek homogenizowany','homogenizowany','deser','deserek'],m:[140,7,5,16],u:150},
+ {n:['almette','serek kremowy','philadelphia','serek śmietankowy','twarożek kremowy'],m:[230,6,21,4]},
+ {n:['feta','ser feta','ser sałatkowy','favita','ser typu feta'],m:[260,15,21,2]},
+ {n:['gouda','edam','ser gouda','plaster sera','plastry sera'],m:[356,25,27,2]},
+ {n:['ser pleśniowy','camembert','brie','lazur'],m:[310,20,25,0.5]},
+ {n:['parmezan','grana padano'],m:[400,33,29,3]},
+ {n:['śmietana','smietana','śmietana 18'],m:[184,2.5,18,3.6]},
+ {n:['śmietana 12','śmietanka','śmietanka do kawy'],m:[133,2.7,12,4]},
+ {n:['bita śmietana','śmietana w sprayu'],m:[260,2,24,10]},
+ /* --- słodycze i przekąski --- */
+ {n:['snickers'],m:[488,8.6,23.8,60.5],u:50},
+ {n:['mars'],m:[449,4.2,17,70],u:51},
+ {n:['twix'],m:[495,4.7,24,64],u:50},
+ {n:['bounty'],m:[487,3.7,26,58],u:57},
+ {n:['kitkat','kit kat'],m:[518,6.5,26,63],u:41},
+ {n:['prince polo','princepolo'],m:[523,6,28,62],u:35},
+ {n:['grześki','grzeski'],m:[512,7,26,62],u:36},
+ {n:['princessa','pryncesa'],m:[520,6,29,58],u:37},
+ {n:['lion'],m:[482,5,22,66],u:42},
+ {n:['knoppers'],m:[545,9,32,53],u:25},
+ {n:['kinder bueno','bueno'],m:[572,8.6,37,49.5],u:43},
+ {n:['kinder','kinder czekoladka','czekoladka'],m:[566,8.7,35,53.5],u:12.5},
+ {n:['kinder niespodzianka','jajko niespodzianka'],m:[560,8,35,53],u:20},
+ {n:['milka','czekolada','czekolada mleczna','wedel','wawel','alpen gold','tabliczka czekolady'],m:[530,6.3,29,58],u:100},
+ {n:['czekolada gorzka','gorzka czekolada'],m:[560,8,40,35],u:100},
+ {n:['michałki','michalki','krówki','krowki','cukierki'],m:[480,4,20,72],u:12},
+ {n:['delicje','delicje szampańskie','jaffa'],m:[368,3.5,7.5,70],u:12},
+ {n:['oreo'],m:[476,5.3,20,68],u:11},
+ {n:['leibniz','herbatniki','petitki','ciastka maślane'],m:[440,8,11,74],u:8},
+ {n:['ciastka','ciasteczka','markizy','hit'],m:[480,6,21,66],u:15},
+ {n:['haribo','żelki','zelki','misie'],m:[343,6.9,0.5,77]},
+ {n:['baton proteinowy','baton białkowy','protein bar','baton proteinowy go on'],m:[360,30,12,35],u:55},
+ {n:['baton','baton czekoladowy'],m:[480,6,22,62],u:50},
+ {n:['baton musli','baton zbożowy','corny'],m:[420,6,14,66],u:25},
+ {n:['pączek','paczek','pączki'],m:[400,6,18,52],u:75},
+ {n:['drożdżówka','drozdzowka','jagodzianka'],m:[360,7,13,53],u:90},
+ {n:['croissant','rogalik','rogal'],m:[406,8,21,45],u:60},
+ {n:['ciasto','placek','babka'],m:[380,5,18,50]},
+ {n:['sernik'],m:[320,7,20,28]},
+ {n:['szarlotka'],m:[280,3,12,40]},
+ {n:['gofr','gofry','gofer'],m:[300,6,13,40],u:80},
+ {n:['lody','lód','loda','gałka lodów'],m:[210,3.5,11,24]},
+ {n:['magnum'],m:[323,4,20,30],u:79},
+ {n:['nutella','krem czekoladowy','nutela'],m:[539,6.3,31,57.5]},
+ {n:['chipsy','lays',"lay's",'crunchips','chio','star chips','chipsy ziemniaczane'],m:[536,6.5,32,52]},
+ {n:['pringles'],m:[534,5,32,55]},
+ {n:['paluszki','paluszki solone','lajkonik'],m:[380,10,4.5,75]},
+ {n:['popcorn'],m:[480,8,25,55]},
+ {n:['orzeszki ziemne','orzeszki','orzeszki solone','felix'],m:[600,26,49,14]},
+ {n:['pistacje'],m:[570,21,46,28]},
+ {n:['nerkowce'],m:[580,18,46,30]},
+ {n:['chrupki','chrupki kukurydziane','flips'],m:[450,8,15,72]},
+ {n:['krakersy','precelki'],m:[440,9,14,70]},
+ /* --- pieczywo i zboża --- */
+ {n:['kromka','kromka chleba','kromki'],m:[250,8,2,48],u:35},
+ {n:['bułka','bulka','bułka pszenna','kajzerka','bułki'],m:[276,9,3,54],u:55},
+ {n:['grahamka','bułka grahamka','bułka pełnoziarnista'],m:[250,10,3,46],u:60},
+ {n:['tortilla','wrap','placek tortilla'],m:[310,8.5,7,52],u:60},
+ {n:['bagietka'],m:[270,9,1.5,55]},
+ {n:['chleb tostowy','tost','tosty'],m:[270,8,4,50],u:25},
+ {n:['bułka do hamburgera','bułka burger'],m:[280,9,4.5,50],u:60},
+ {n:['płatki kukurydziane','corn flakes','płatki śniadaniowe'],m:[378,7,1,84]},
+ {n:['cini minis','płatki czekoladowe','nesquik płatki','chocapic','miodowe kółeczka','lion płatki'],m:[400,6.5,8,75]},
+ {n:['musli','granola'],m:[440,9,16,62]},
+ {n:['wafle ryżowe','wafel ryżowy'],m:[387,8,3,81],u:9},
+ {n:['pieczywo chrupkie','wasa'],m:[340,10,2,65],u:10},
+ {n:['kasza manna','manna','kaszka'],m:[350,10,1,74]},
+ {n:['kasza jaglana','jaglana'],m:[350,11,3,70]},
+ {n:['kasza bulgur','bulgur'],m:[340,12,1.5,69]},
+ {n:['kuskus','kus kus'],m:[360,12,1.5,72]},
+ {n:['quinoa','komosa'],m:[370,14,6,64]},
+ {n:['ryż brązowy','ryz brazowy'],m:[360,7.5,2.7,76]},
+ {n:['makaron pełnoziarnisty'],m:[350,13,2.5,65]},
+ {n:['mąka','maka','mąka pszenna'],m:[350,10,1,72]},
+ /* --- mięso, wędliny, ryby --- */
+ {n:['parówki','parowki','parówka','parowka','berlinki','parówki berlinki'],m:[245,12,21,2],u:40},
+ {n:['kabanosy','kabanos','tarczyński','tarczynski'],m:[390,27,30,2],u:25},
+ {n:['salami','pepperoni','chorizo'],m:[450,22,40,1]},
+ {n:['pasztet'],m:[290,11,25,5]},
+ {n:['kaszanka','kiszka'],m:[250,9,16,17]},
+ {n:['polędwica','poledwica','wędlina','wedlina','szynka drobiowa','szynka z indyka'],m:[110,19,3,2]},
+ {n:['kurczak panierowany','strips','stripsy','pierś panierowana'],m:[250,18,13,15]},
+ {n:['udko','udka','udko z kurczaka','podudzie'],m:[210,18,15,0]},
+ {n:['skrzydełka','skrzydelka','hot wings'],m:[290,23,20,5]},
+ {n:['karkówka','karkowka'],m:[270,17,22,0]},
+ {n:['golonka'],m:[290,22,22,0]},
+ {n:['żeberka','zeberka'],m:[300,17,26,0]},
+ {n:['wieprzowina'],m:[240,20,17,0]},
+ {n:['mielone drobiowe','mięso mielone drobiowe','mielony indyk'],m:[150,18,8,0]},
+ {n:['dorsz','mintaj','morszczuk','ryba biała','tilapia'],m:[80,18,0.7,0]},
+ {n:['śledź','sledz','śledzie'],m:[210,16,15,2]},
+ {n:['sardynki'],m:[210,24,12,0]},
+ {n:['krewetki'],m:[100,20,1.5,1]},
+ {n:['tuńczyk w oleju','tunczyk w oleju'],m:[190,25,10,0]},
+ {n:['makrela','makrela wędzona'],m:[230,19,17,0]},
+ /* --- dania i fast food --- */
+ {n:['kebab','kebs','kebab w bułce','kebab w picie','döner','doner'],m:[215,11,9,22],u:400},
+ {n:['kebab box','kebab na talerzu','kebab talerz'],m:[180,10,9,15],u:500},
+ {n:['rollo','kebab rollo','durum','kebab rollo'],m:[220,11,9,24],u:400},
+ {n:['pizza','pizzy','kawałek pizzy','pizza pepperoni','pizza margherita','pizza capricciosa'],m:[266,11,10,33],u:125},
+ {n:['frytki','frytki z maka','frytki mcdonalds'],m:[312,3.4,15,41],u:115},
+ {n:['big mac','bigmac'],m:[251,12,13,20],u:219},
+ {n:['mcchicken','mc chicken'],m:[250,10,12,26],u:170},
+ {n:['burger','hamburger','cheeseburger','wieśmac','wiesmac','mcroyal','whopper'],m:[260,13,12,25],u:200},
+ {n:['nuggetsy','nuggets','mcnuggets','nugetsy'],m:[296,15,18,18],u:17},
+ {n:['twister','zinger','kfc'],m:[230,10,10,24],u:250},
+ {n:['zapiekanka'],m:[230,9,9,28],u:300},
+ {n:['hot dog','hotdog','hot-dog'],m:[270,10,14,27],u:150},
+ {n:['pierogi','pierogi ruskie','pieróg','pierog'],m:[200,6,6,30],u:40},
+ {n:['pierogi z mięsem','pierogi z miesem'],m:[220,9,8,28],u:40},
+ {n:['pierogi z serem','pierogi leniwe','leniwe'],m:[210,9,6,30],u:40},
+ {n:['gołąbki','golabki','gołąbek','golabek'],m:[120,6,5,12],u:200},
+ {n:['bigos'],m:[110,6,7,5]},
+ {n:['schabowy','kotlet schabowy','schabowe'],m:[280,20,17,12],u:150},
+ {n:['kotlet mielony','mielony','mielone kotlety'],m:[270,14,20,9],u:120},
+ {n:['de volaille','devolay','kotlet de volaille'],m:[300,18,20,12],u:180},
+ {n:['kurczak smażony','filet smażony'],m:[200,27,9,2]},
+ {n:['rosół','rosol'],m:[30,2,1.5,2],u:300,d:1},
+ {n:['żurek','zurek'],m:[70,3,4,6],u:350,d:1},
+ {n:['pomidorowa','zupa pomidorowa'],m:[50,1.5,2,7],u:350,d:1},
+ {n:['barszcz','barszcz czerwony','barszcz biały'],m:[25,0.6,0.2,5],u:300,d:1},
+ {n:['ogórkowa','zupa ogórkowa'],m:[45,1.3,2.3,5],u:350,d:1},
+ {n:['grochówka','grochowka'],m:[90,5,4,9],u:350,d:1},
+ {n:['krupnik','zupa jarzynowa','jarzynowa'],m:[45,1.5,1.5,6],u:350,d:1},
+ {n:['zupa','zupka'],m:[45,1.5,2,5],u:350,d:1},
+ {n:['zupka chińska','vifon','kurczak vifon','instant noodles'],m:[450,9,19,60],u:65},
+ {n:['naleśniki','nalesniki','naleśnik','nalesnik'],m:[190,7,7,24],u:100},
+ {n:['placki ziemniaczane','placki'],m:[210,4,11,24],u:70},
+ {n:['kopytka'],m:[160,4,1.5,33]},
+ {n:['pyzy','kluski śląskie','kluski','kluski slaskie'],m:[170,3,1,37]},
+ {n:['sushi','maki','nigiri'],m:[150,6,2,28],u:30},
+ {n:['spaghetti','spaghetti bolognese','bolognese'],m:[150,7,5,19]},
+ {n:['lasagne','lazania','lasania'],m:[160,8,8,14]},
+ {n:['kurczak z ryżem','ryż z kurczakiem'],m:[150,12,4,16]},
+ {n:['sałatka','salatka','surówka','surowka'],m:[70,1.5,5,6]},
+ {n:['sałatka grecka','salatka grecka'],m:[110,3.5,9,4]},
+ {n:['sałatka cezar','cezar'],m:[150,9,10,6]},
+ {n:['tortilla z kurczakiem','wrap z kurczakiem'],m:[200,11,8,22],u:250},
+ /* --- owoce i warzywa --- */
+ {n:['gruszka'],m:[57,0.4,0.1,15],u:170},
+ {n:['pomarańcza','pomarancza'],m:[47,0.9,0.1,12],u:200},
+ {n:['mandarynka','mandarynki'],m:[53,0.8,0.3,13],u:70},
+ {n:['kiwi'],m:[61,1.1,0.5,15],u:75},
+ {n:['truskawki','truskawka'],m:[32,0.7,0.3,7.7]},
+ {n:['borówki','borowki','jagody'],m:[57,0.7,0.3,14]},
+ {n:['maliny'],m:[52,1.2,0.7,12]},
+ {n:['winogrona','winogrono'],m:[69,0.7,0.2,18]},
+ {n:['arbuz'],m:[30,0.6,0.2,8]},
+ {n:['ananas'],m:[50,0.5,0.1,13]},
+ {n:['mango'],m:[60,0.8,0.4,15],u:250},
+ {n:['brzoskwinia','nektarynka'],m:[39,0.9,0.3,10],u:150},
+ {n:['śliwki','sliwki','śliwka'],m:[46,0.7,0.3,11]},
+ {n:['cytryna','limonka'],m:[29,1.1,0.3,9],u:100},
+ {n:['daktyle'],m:[282,2.5,0.4,75]},
+ {n:['rodzynki','żurawina suszona'],m:[299,3,0.5,79]},
+ {n:['ogórek kiszony','kiszony','ogórki kiszone'],m:[12,0.5,0.1,2],u:70},
+ {n:['kapusta kiszona'],m:[19,1,0.1,4]},
+ {n:['kapusta'],m:[25,1.3,0.1,6]},
+ {n:['kalafior'],m:[25,1.9,0.3,5]},
+ {n:['cukinia'],m:[17,1.2,0.3,3]},
+ {n:['fasola','fasolka','fasola czerwona'],m:[127,8.7,0.5,22]},
+ {n:['fasolka szparagowa'],m:[31,1.8,0.2,7]},
+ {n:['ciecierzyca','cieciorka'],m:[164,9,2.6,27]},
+ {n:['soczewica'],m:[116,9,0.4,20]},
+ {n:['kukurydza'],m:[96,3.4,1.5,21]},
+ {n:['groszek'],m:[81,5.4,0.4,14]},
+ {n:['buraki','burak','buraczki'],m:[43,1.6,0.2,10]},
+ {n:['czosnek'],m:[149,6,0.5,33]},
+ {n:['oliwki'],m:[115,0.8,11,6]},
+ {n:['batat','bataty'],m:[86,1.6,0.1,20]},
+ {n:['frytki z piekarnika','ziemniaki pieczone','ćwiartki ziemniaczane'],m:[150,2.5,5,24]},
+ /* --- sosy, dodatki, suplementy --- */
+ {n:['ketchup','pudliszki','heinz'],m:[100,1.2,0.2,23]},
+ {n:['majonez','kielecki','winiary majonez'],m:[700,1,76,2]},
+ {n:['musztarda'],m:[100,6,5,7]},
+ {n:['sos czosnkowy','czosnkowy'],m:[400,1.5,40,8]},
+ {n:['sos pomidorowy','passata','koncentrat'],m:[35,1.5,0.2,7]},
+ {n:['sos słodko-kwaśny','sos slodko kwasny','sos barbecue','bbq'],m:[150,0.8,0.5,35]},
+ {n:['hummus'],m:[250,7,18,14]},
+ {n:['masło klarowane','ghee'],m:[900,0,100,0]},
+ {n:['gainer'],m:[380,20,4,70]},
+ {n:['kazeina'],m:[360,80,2,6]},
+ {n:['kreatyna'],m:[0,0,0,0]},
  {n:['ryba panierowana','ryba','paluszki rybne','filet rybny','stek rybny'],m:[162,13,6.4,13]},
  {n:['ryż ugotowany','ryz gotowany','ryż gotowany'],m:[130,2.4,0.3,28]},
  {n:['ryż biały','ryż','ryz'],m:[350,7,0.7,78]},
@@ -2364,25 +2601,39 @@ const FOODDB=[
  {n:['koperek','natka','pietruszka'],m:[36,3,0.8,6]},
 ];
 function dqNorm(s){return String(s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
-function dqFind(name){const q=dqNorm(name);let best=null,blen=-1;for(const f of FOODDB){for(const a of f.n){const na=dqNorm(a);if((q===na||q.includes(na))&&na.length>blen){best=f;blen=na.length;}}}return best;}
+function dqFind(name){const q=dqNorm(name);if(!q)return null;let best=null,bs=-1;
+  const user=(S.diet.foods||[]).filter(f=>f&&f.name).map(f=>({n:[f.name],m:[num(f.kcal),num(f.p),num(f.f),num(f.c)],u:num(f.portion)||0,d:f.unit==='ml'?1:0,user:1}));
+  for(const f of user.concat(FOODDB)){for(const a of f.n){const na=dqNorm(a);if(!na)continue;let sc=-1;
+    if(q===na)sc=1000+na.length;else if(q.includes(na))sc=na.length;else if(q.length>=4&&na.startsWith(q))sc=q.length-0.5;
+    if(sc>bs){best=f;bs=sc;}}}return best;}
 window.dietQuick=function(){
   const el=document.getElementById('dietQ');if(!el)return;const raw=el.value.trim();if(!raw)return;
   const day=S.ui.dietDate,eaten=day<=today(),meal=defaultMeal();
-  const chunks=raw.split(/[,\n;]+/).map(s=>s.trim()).filter(Boolean);
-  let added=0;const unknown=[];
+  const chunks=raw.split(/,(?!\d)|[\n;]+/).map(s=>s.trim()).filter(Boolean);
+  let added=0,waterMl=0;const unknown=[];
+  const QRE=/(\d+(?:[.,]\d+)?)(?![.,]?\d)(?!\s*%)\s*(kg|gramów|gramow|gramy|gram|gr|g|ml|litry|litrów|litr|l|sztuki|sztuk|szt|x)?(?![a-ząćęłńóśźż])/gi;
   for(const ch of chunks){
-    const mm=ch.match(/(\d+(?:[.,]\d+)?)\s*(g|gram|gramy|ml|szt)?/i);
-    const grams=mm?parseFloat(mm[1].replace(',','.')):100;
-    const name=ch.replace(/(\d+(?:[.,]\d+)?)\s*(g|gram|gramy|ml|szt)?/i,'').trim()||ch;
+    const all=[...ch.matchAll(QRE)];const mm=all.length?all[all.length-1]:null;
+    let name=mm?(ch.slice(0,mm.index)+' '+ch.slice(mm.index+mm[0].length)):ch;name=name.replace(/\s+/g,' ').trim()||ch;
     const f=dqFind(name);
     if(!f){unknown.push(name);continue;}
-    const k=grams/100;
+    const n=mm?parseFloat(mm[1].replace(',','.')):null,unit=(mm&&mm[2]||'').toLowerCase();
+    let grams,pieces=0;
+    if(n==null){if(f.u){pieces=1;grams=f.u;}else grams=100;}
+    else if(unit==='kg'||unit==='l'||unit.startsWith('litr'))grams=n*1000;
+    else if(unit==='x'||unit.startsWith('szt')){pieces=n;grams=n*(f.u||100);}
+    else if(!unit&&f.u&&n<=10){pieces=n;grams=n*f.u;}
+    else grams=n;
+    if(f.w){waterMl+=grams;added++;continue;}
+    const k=grams/100,uLbl=f.d?'ml':'g',nm=f.n[0].charAt(0).toUpperCase()+f.n[0].slice(1);
+    const label=pieces?(nm+' ×'+(Math.round(pieces*10)/10)+' ('+Math.round(grams)+' '+uLbl+')'):(nm+' '+Math.round(grams)+' '+uLbl);
     S.diet.days[day]=S.diet.days[day]||[];
-    S.diet.days[day].push({id:uid(),name:f.n[0].charAt(0).toUpperCase()+f.n[0].slice(1)+' '+Math.round(grams)+' g',g:grams,qty:'',unit:'g',kcal:Math.round(f.m[0]*k),p:r1(f.m[1]*k),f:r1(f.m[2]*k),c:r1(f.m[3]*k),meal:meal,eaten:eaten,foodId:''});
+    S.diet.days[day].push({id:uid(),name:label,g:grams,qty:'',unit:'g',kcal:Math.round(f.m[0]*k),p:r1(f.m[1]*k),f:r1(f.m[2]*k),c:r1(f.m[3]*k),meal:meal,eaten:eaten,foodId:''});
     added++;
   }
-  save();render();
-  toast(added?('Dodano '+added+' do: '+meal+(unknown.length?' · nie znam: '+unknown.join(', '):'')):('Nie rozpoznałem: '+unknown.join(', ')));
+  el.value='';
+  if(waterMl){actions.water({ml:waterMl,date:day});}else{save();render();}
+  toast(added?('Dodano '+added+(waterMl?' (w tym '+Math.round(waterMl)+' ml wody)':'')+' do: '+meal+(unknown.length?' · nie znam: '+unknown.join(', '):'')):('Nie rozpoznałem: '+unknown.join(', ')));
 };
 
 function gEnter(){const v=document.getElementById('view');if(!v)return;[...v.children].forEach((c,i)=>c.style.setProperty('--gi',Math.min(i,10)));v.classList.remove('g-enter');void v.offsetWidth;v.classList.add('g-enter');clearTimeout(window.__ge);window.__ge=setTimeout(()=>v.classList.remove('g-enter'),900);}
@@ -2450,3 +2701,25 @@ function weeklyDiet(){
 function pushWaterToGrind(day){try{if(window.parent&&window.parent!==window)window.parent.postMessage({__viloWater:1,date:day,ml:num((S.diet.water||{})[day])},'*');}catch(e){}}
 window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m!=='object'||!m.__grindWater)return;__vwsync=true;try{if(!S.diet.water)S.diet.water={};if(+m.ml>0)S.diet.water[m.date]=+m.ml;else delete S.diet.water[m.date];commit();}finally{__vwsync=false;}});
 setTimeout(()=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({__viloHello:1,date:today(),ml:num((S.diet.water||{})[today()])},'*');}catch(e){}},300);
+
+/* --- płynne animacje pierścieni i pasków przy każdej zmianie (jak w GRIND) --- */
+let __animKey=null;
+const __viloRenderBase=render;
+render=function(){
+  const key=()=>(S.ui&&S.ui.tab)+'|'+(S.ui&&S.ui.dietDate||'')+'|'+(S.ui&&S.ui.month||'');
+  const v0=document.getElementById('view'),same=__animKey===key();
+  const SEL='.progress span,.split span';
+  let oldW=[],oldR=[];
+  if(v0&&same){oldW=[...v0.querySelectorAll(SEL)].map(e=>e.style.width);oldR=[...v0.querySelectorAll('.ring-fg')].map(e=>e.style.strokeDasharray||e.getAttribute('stroke-dasharray'));}
+  const out=__viloRenderBase.apply(this,arguments);
+  __animKey=key();
+  const nv=document.getElementById('view');if(!nv)return out;
+  const W=[...nv.querySelectorAll(SEL)].filter(e=>e.style.width),R=[...nv.querySelectorAll('.ring-fg')];
+  W.forEach((e,i)=>{e.dataset.to=e.style.width;e.style.transition='none';e.style.width=(same&&oldW[i])?oldW[i]:'0%';});
+  R.forEach((e,i)=>{const to=e.getAttribute('stroke-dasharray')||'0 1',C=(to.split(/[ ,]+/)[1]||'1');e.dataset.to=to;e.style.transition='none';e.style.strokeDasharray=(same&&oldR[i])?oldR[i]:('0 '+C);});
+  if(W.length||R.length){void nv.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    W.forEach(e=>{e.style.transition='width .8s cubic-bezier(.2,.8,.2,1)';e.style.width=e.dataset.to;});
+    R.forEach((e,i)=>{e.style.transition='stroke-dasharray 1s cubic-bezier(.2,.8,.2,1) '+(i*60)+'ms';e.style.strokeDasharray=e.dataset.to;});
+  }));}
+  return out;
+};

@@ -1,9 +1,11 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>GRIND · Vilo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="vilo.css">
+<link rel="stylesheet" href="vilo.css?v=7">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5/index.css">
-<link rel="stylesheet" href="vilo-grind.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/700.css">
+<link rel="stylesheet" href="vilo-grind.css?v=7">
 
 <nav class="nav">
   <div class="nav-inner">
@@ -41,9 +43,10 @@
 <button class="vilo-gear" data-act="settings" aria-label="Ustawienia i backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 <script>
 window.viloTheme=function(){try{const p=parent&&parent!==window?parent.getComputedStyle(parent.document.documentElement):null;if(!p)return;const r=document.documentElement.style;
-['acc','acc2','txt','mut','bg2','line'].forEach(k=>{const v=p.getPropertyValue('--'+k).trim();if(v)r.setProperty('--g-'+k,v)});
+['acc','acc2','txt','mut','bg2','line','r'].forEach(k=>{const v=p.getPropertyValue('--'+k).trim();if(v)r.setProperty('--g-'+k,v)});
+document.documentElement.classList.toggle('g-noglass',parent.document.body.classList.contains('noglass'));
 document.documentElement.classList.toggle('g-light',parent.document.body.classList.contains('light'))}catch(e){}};viloTheme();
 </script>
-<script src="vilo.js"></script>
+<script src="vilo.js?v=7"></script>
 
 </body></html>

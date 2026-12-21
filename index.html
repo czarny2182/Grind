@@ -329,7 +329,7 @@ function bump(k,d){S[k][T()]=Math.max(0,Math.round(((S[k][T()]||0)+d)*10)/10);if
 function pushWaterToVilo(){try{const f=$('#vilo');if(f&&f.contentWindow)f.contentWindow.postMessage({__grindWater:1,date:T(),ml:(S.water[T()]||0)*250},'*');}catch(e){}}
 window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m!=='object')return;
   if(m.__viloWater){const g=Math.round((+m.ml||0)/250);__wsync=true;try{if(g>0)S.water[m.date]=g;else delete S.water[m.date];commit();}finally{__wsync=false;}}
-  else if(m.__viloHello){const g=S.water[m.date]||0;if(g>0&&!(+m.ml>0)){const f=$('#vilo');if(f&&f.contentWindow)f.contentWindow.postMessage({__grindWater:1,date:m.date,ml:g*250},'*');}else if(+m.ml>0&&!g){__wsync=true;try{S.water[m.date]=Math.round(+m.ml/250);commit();}finally{__wsync=false;}}}});
+  else if(m.__viloHello){const g=S.water[m.date]||0,vml=+m.ml||0,vg=Math.round(vml/250);if(g*250>vml){const f=$('#vilo');if(f&&f.contentWindow)f.contentWindow.postMessage({__grindWater:1,date:m.date,ml:g*250},'*');}else if(vg>g){__wsync=true;try{S.water[m.date]=vg;commit();}finally{__wsync=false;}}}});
 function undoMove(){if(lastMove){bump('move',-lastMove);lastMove=0}}
 function setTarget(k,v){const n=parseFloat(v);if(n>0){S.targets[k]=n;commit()}}
 function setMood(k,v){const d={...(S.mood[T()]||{})};d[k]=d[k]===v?undefined:v;S.mood[T()]=d;commit()}
@@ -406,7 +406,7 @@ const VMAP={finanse:'finance',dieta:'diet',trening:'training'};
 function V(){try{return JSON.parse(localStorage.getItem('mojaApka.v1'))}catch(e){return null}}
 function showVilo(k){const f=$('#vilo'),_tb=$('.tabs'),top=((_tb?_tb.getBoundingClientRect().bottom:$('.top').getBoundingClientRect().bottom)+2);f.style.top=Math.max(0,top)+'px';f.style.height=`calc(100vh - ${Math.max(0,top)}px)`;f.style.height=`calc(100dvh - ${Math.max(0,top)}px)`;f.hidden=false;document.body.style.overflow='hidden';
   if(f.dataset.cur===k&&f.src)return;f.dataset.cur=k;
-  if(!f.src){f.src='vilo.html?embed=1&tab='+VMAP[k]}else{try{f.contentWindow.viloGo(VMAP[k]);f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){f.src='vilo.html?embed=1&tab='+VMAP[k]}}}
+  if(!f.src){f.src='vilo.html?embed=1&v=7&tab='+VMAP[k]}else{try{f.contentWindow.viloGo(VMAP[k]);f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){f.src='vilo.html?embed=1&v=7&tab='+VMAP[k]}}}
 function hideVilo(){const f=$('#vilo');if(f&&!f.hidden){f.hidden=true;document.body.style.overflow=''}}
 function viloSettings(){go('finanse');setTimeout(()=>{try{$('#vilo').contentWindow.viloSettings()}catch(e){flash('Otwórz Finanse i kliknij zębatkę')}},700)}
 const zl=v=>new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN',maximumFractionDigits:0}).format(v||0);
