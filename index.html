@@ -407,7 +407,7 @@ const VMAP={finanse:'finance',dieta:'diet',trening:'training'};
 function V(){try{return JSON.parse(localStorage.getItem('mojaApka.v1'))}catch(e){return null}}
 function showVilo(k){const f=$('#vilo'),_tb=$('.tabs'),top=((_tb?_tb.getBoundingClientRect().bottom:$('.top').getBoundingClientRect().bottom)+2);f.style.top=Math.max(0,top)+'px';f.style.height=`calc(100vh - ${Math.max(0,top)}px)`;f.style.height=`calc(100dvh - ${Math.max(0,top)}px)`;f.hidden=false;document.body.style.overflow='hidden';
   if(f.dataset.cur===k&&f.src)return;f.dataset.cur=k;
-  if(!f.src){f.src='vilo.html?embed=1&v=11&tab='+VMAP[k]}else{try{f.contentWindow.viloGo(VMAP[k]);f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){f.src='vilo.html?embed=1&v=11&tab='+VMAP[k]}}}
+  if(!f.src){f.src='vilo.html?embed=1&v=13&tab='+VMAP[k]}else{try{f.contentWindow.viloGo(VMAP[k]);f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){f.src='vilo.html?embed=1&v=13&tab='+VMAP[k]}}}
 function hideVilo(){const f=$('#vilo');if(f&&!f.hidden){f.hidden=true;document.body.style.overflow=''}}
 function viloSettings(){go('finanse');setTimeout(()=>{try{$('#vilo').contentWindow.viloSettings()}catch(e){flash('Otwórz Finanse i kliknij zębatkę')}},700)}
 const zl=v=>new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN',maximumFractionDigits:0}).format(v||0);

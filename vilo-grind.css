@@ -31,8 +31,6 @@ html.embed .view{background:none!important}
 .btn{transition:transform .14s cubic-bezier(.2,.8,.2,1),filter .2s,background .2s,border-color .2s!important}
 .btn:active{transform:scale(.94)}
 .btn-tinted,.big-add{color:#160a05!important;background:linear-gradient(135deg,var(--g-acc),var(--g-acc2))!important;border:0!important;font-weight:700!important;box-shadow:0 5px 16px color-mix(in srgb,var(--g-acc) 30%,transparent)!important}
-.progress span,.split span{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--g-acc) 45%,transparent))}
-.rings{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--g-acc) 30%,transparent))}
 @keyframes gRise{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
 #view.g-enter>*{animation:gRise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--gi,0)*55ms)}
 
@@ -40,3 +38,6 @@ html.embed .view{background:none!important}
 input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{background:rgba(0,0,0,.28)!important;border:1px solid var(--g-line)!important;border-radius:10px!important;color:var(--g-txt)}
 .g-light input:not([type=checkbox]):not([type=radio]):not([type=range]),.g-light textarea,.g-light select{background:rgba(255,255,255,.7)!important}
 :root:root:root.g-light{--card-2:rgba(127,127,127,.07);--group:rgba(255,255,255,.55);--fill:rgba(0,0,0,.06);--fill-2:rgba(0,0,0,.04)}
+
+/* animacje liczy JS — wyłącz konkurencyjne przejścia CSS */
+.ring-fg,.pie g circle,.progress span,.split span{transition:none!important}
