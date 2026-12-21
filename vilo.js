@@ -646,7 +646,7 @@ function barChart(m) {
   }
   const bar = (x, v, col, label) => {
     const h = Math.max(v / top * ph, v > 0 ? 2 : 0);
-    return `<rect x="${x}" y="${T + ph - h}" width="${bw}" height="${h}" rx="${Math.min(5, bw / 2)}" style="fill:${col}"><title>${label}: ${money(v)}</title></rect>`;
+    return `<rect class="bar-r" x="${x}" y="${T + ph - h}" width="${bw}" height="${h}" rx="${Math.min(5, bw / 2)}" style="fill:${col}"><title>${label}: ${money(v)}</title></rect>`;
   };
   data.forEach((d, i) => {
     const cx = L + gw * i + gw / 2;
@@ -988,7 +988,7 @@ function renderDiet() {
         <input id="dietQ" placeholder="jajko 3, tymbark 300, kebab, snickers" autocapitalize="off" autocomplete="off" autocorrect="off" style="flex:1;font:inherit;color:var(--label);background:var(--fill);border:1px solid var(--sep);border-radius:12px;padding:12px 14px;outline:none" onkeydown="if(event.key==='Enter')dietQuick()">
         <button class="btn btn-tinted" onclick="dietQuick()">Dodaj</button>
       </div>
-      <p class="hint" style="margin:8px 0 0;color:var(--label-2);font-size:12px">Zna kilkaset polskich produktów i marek oraz twoje „Moje produkty”. Gramy, ml, litry albo sztuki (jajko 2, piwo 1). „woda 500” dolewa do nawodnienia. Kilka rzeczy po przecinku.</p>
+      <p class="hint" style="margin:8px 0 0;color:var(--label-2);font-size:12px">Zna kilkaset polskich produktów i marek oraz twoje „Moje produkty”. Gramy, ml, litry albo sztuki (jajko 2, piwo 1). „woda 500” dolewa szklanki w GRIND. Kilka rzeczy po przecinku.</p>
     </section>
 
     <div class="grid two-wide">
@@ -1023,10 +1023,7 @@ function renderDiet() {
       </section>
     </div>
 
-    <div class="grid two">
-      ${waterCard()}
-      ${weightCard()}
-    </div>
+    ${weightCard()}
 
     <div class="grid two meals">
       ${MEALS.map(meal => mealCard(meal, items.filter(i => i.meal === meal))).join('')}
@@ -2632,8 +2629,8 @@ window.dietQuick=function(){
     added++;
   }
   el.value='';
-  if(waterMl){actions.water({ml:waterMl,date:day});}else{save();render();}
-  toast(added?('Dodano '+added+(waterMl?' (w tym '+Math.round(waterMl)+' ml wody)':'')+' do: '+meal+(unknown.length?' · nie znam: '+unknown.join(', '):'')):('Nie rozpoznałem: '+unknown.join(', ')));
+  save();render();if(waterMl){try{if(window.parent&&window.parent!==window)window.parent.postMessage({__viloWaterAdd:1,date:day,ml:waterMl},'*');}catch(e){}}
+  toast(added?('Dodano '+added+(waterMl?' (w tym '+Math.round(waterMl)+' ml wody do GRIND)':'')+' do: '+meal+(unknown.length?' · nie znam: '+unknown.join(', '):'')):('Nie rozpoznałem: '+unknown.join(', ')));
 };
 
 function gEnter(){const v=document.getElementById('view');if(!v)return;[...v.children].forEach((c,i)=>c.style.setProperty('--gi',Math.min(i,10)));v.classList.remove('g-enter');void v.offsetWidth;v.classList.add('g-enter');clearTimeout(window.__ge);window.__ge=setTimeout(()=>v.classList.remove('g-enter'),900);}
@@ -2700,7 +2697,7 @@ function weeklyDiet(){
 /* --- synchronizacja wody z GRIND (szklanki<->ml, 250ml/szklanka) --- */
 function pushWaterToGrind(day){try{if(window.parent&&window.parent!==window)window.parent.postMessage({__viloWater:1,date:day,ml:num((S.diet.water||{})[day])},'*');}catch(e){}}
 window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m!=='object'||!m.__grindWater)return;__vwsync=true;try{if(!S.diet.water)S.diet.water={};if(+m.ml>0)S.diet.water[m.date]=+m.ml;else delete S.diet.water[m.date];commit();}finally{__vwsync=false;}});
-setTimeout(()=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({__viloHello:1,date:today(),ml:num((S.diet.water||{})[today()])},'*');}catch(e){}},300);
+
 
 /* --- płynne animacje pierścieni i pasków przy każdej zmianie (jak w GRIND) --- */
 let __animKey=null;
@@ -2709,17 +2706,29 @@ render=function(){
   const key=()=>(S.ui&&S.ui.tab)+'|'+(S.ui&&S.ui.dietDate||'')+'|'+(S.ui&&S.ui.month||'');
   const v0=document.getElementById('view'),same=__animKey===key();
   const SEL='.progress span,.split span';
-  let oldW=[],oldR=[];
-  if(v0&&same){oldW=[...v0.querySelectorAll(SEL)].map(e=>e.style.width);oldR=[...v0.querySelectorAll('.ring-fg')].map(e=>e.style.strokeDasharray||e.getAttribute('stroke-dasharray'));}
+  let oldW=[],oldR=[],oldH=[],oldN=[];
+  if(v0&&same){oldW=[...v0.querySelectorAll(SEL)].map(e=>e.style.width);oldR=[...v0.querySelectorAll('.ring-fg,.pie g circle')].map(e=>e.style.strokeDasharray||e.getAttribute('stroke-dasharray'));oldH=[...v0.querySelectorAll('.bar-r')].map(e=>parseFloat(e.getAttribute('height'))||0);oldN=[...v0.querySelectorAll('.stat .v')].map(e=>e.dataset.final||e.textContent);}
   const out=__viloRenderBase.apply(this,arguments);
   __animKey=key();
   const nv=document.getElementById('view');if(!nv)return out;
-  const W=[...nv.querySelectorAll(SEL)].filter(e=>e.style.width),R=[...nv.querySelectorAll('.ring-fg')];
+  const W=[...nv.querySelectorAll(SEL)].filter(e=>e.style.width),R=[...nv.querySelectorAll('.ring-fg,.pie g circle')];
   W.forEach((e,i)=>{e.dataset.to=e.style.width;e.style.transition='none';e.style.width=(same&&oldW[i])?oldW[i]:'0%';});
   R.forEach((e,i)=>{const to=e.getAttribute('stroke-dasharray')||'0 1',C=(to.split(/[ ,]+/)[1]||'1');e.dataset.to=to;e.style.transition='none';e.style.strokeDasharray=(same&&oldR[i])?oldR[i]:('0 '+C);});
+  const EZ='cubic-bezier(.45,.05,.25,1)';
+  [...nv.querySelectorAll('.bar-r')].forEach((e,i)=>{const h=parseFloat(e.getAttribute('height'))||0,o=same&&oldH[i]!=null?oldH[i]:0;if(o===h)return;
+    e.style.transformBox='fill-box';e.style.transformOrigin='50% 100%';e.style.transition='none';e.style.transform='scaleY('+(h?o/h:1)+')';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transition='transform 2s '+EZ+' '+(i*70)+'ms';e.style.transform='scaleY(1)';}));});
+  [...nv.querySelectorAll('.stat .v')].forEach((e,i)=>{const fin=e.textContent,m=fin.match(/-?\d[\d\s\u00a0\u202f]*(?:,\d+)?/);if(!m)return;
+    const parse=t=>{const q=(t||'').match(/-?\d[\d\s\u00a0\u202f]*(?:,\d+)?/);return q?parseFloat(q[0].replace(/[\s\u00a0\u202f]/g,'').replace(',','.')):0;};
+    const to=parse(fin),from=same&&oldN[i]!=null?parse(oldN[i]):0;e.dataset.final=fin;if(from===to)return;
+    const dec=(m[0].split(',')[1]||'').length,fmt=x=>{const s=Math.abs(x).toLocaleString('pl-PL',{minimumFractionDigits:dec,maximumFractionDigits:dec});return (x<0?'-':'')+s;};
+    e.animate([{transform:'translateY(.45em)',opacity:.25,filter:'blur(2px)'},{transform:'none',opacity:1,filter:'blur(0)'}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'});
+    const t0=performance.now(),D=1800,ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+    const step=now=>{if(!e.isConnected)return;const p=Math.min(1,(now-t0)/D);e.textContent=fin.slice(0,m.index)+fmt(from+(to-from)*ease(p))+fin.slice(m.index+m[0].length);if(p<1)requestAnimationFrame(step);else e.textContent=fin;};
+    requestAnimationFrame(step);});
   if(W.length||R.length){void nv.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    W.forEach(e=>{e.style.transition='width .8s cubic-bezier(.2,.8,.2,1)';e.style.width=e.dataset.to;});
-    R.forEach((e,i)=>{e.style.transition='stroke-dasharray 1s cubic-bezier(.2,.8,.2,1) '+(i*60)+'ms';e.style.strokeDasharray=e.dataset.to;});
+    W.forEach(e=>{e.style.transition='width 2.2s cubic-bezier(.45,.05,.25,1)';e.style.width=e.dataset.to;});
+    R.forEach((e,i)=>{e.style.transition='stroke-dasharray 2.6s cubic-bezier(.45,.05,.25,1) '+(i*180)+'ms';e.style.strokeDasharray=e.dataset.to;});
   }));}
   return out;
 };
