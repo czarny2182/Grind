@@ -41,3 +41,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{b
 
 /* animacje liczy JS — wyłącz konkurencyjne przejścia CSS */
 .ring-fg,.pie g circle,.progress span,.split span{transition:none!important}
+
+/* bez "gumki" iOS: przewijanie w Vilo nie ciągnie strony GRIND */
+html,body{overscroll-behavior:none}
