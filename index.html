@@ -183,7 +183,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 .wkrow.calOut{animation:fall .44s var(--ease) forwards;animation-delay:calc(var(--wi,0)*60ms);pointer-events:none}
 @keyframes fall{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px) scale(.985)}}
 html,body{overflow-x:hidden;overscroll-behavior:none}
-#vilo{color-scheme:dark;background:transparent}body.light #vilo{color-scheme:light}
+#vilo{color-scheme:normal;background:transparent!important}
 #vilo.slide{animation:slideIn .34s var(--ease) both}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .mg-h{text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--mut);padding-bottom:1px}
@@ -209,7 +209,7 @@ html,body{overflow-x:hidden;overscroll-behavior:none}
   </div>
   <main class="grid" id="view"></main>
 </div>
-<iframe id="vilo" title="Finanse, dieta, trening" hidden style="position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:transparent;z-index:5;opacity:0;transition:opacity .28s ease"></iframe>
+<iframe allowtransparency="true" id="vilo" title="Finanse, dieta, trening" hidden style="position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:transparent;z-index:5;opacity:0;transition:opacity .28s ease"></iframe>
 <div id="flash"></div>
 <div id="undo"></div>
 <script>
@@ -408,8 +408,8 @@ const VMAP={finanse:'finance',dieta:'diet',trening:'training'};
 function V(){try{return JSON.parse(localStorage.getItem('mojaApka.v1'))}catch(e){return null}}
 function showVilo(k){const f=$('#vilo'),_tb=$('.tabs'),top=((_tb?_tb.getBoundingClientRect().bottom:$('.top').getBoundingClientRect().bottom)+2);f.style.top=Math.max(0,top)+'px';f.style.height=`calc(100vh - ${Math.max(0,top)}px)`;f.style.height=`calc(100dvh - ${Math.max(0,top)}px)`;f.hidden=false;document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
   if(f.dataset.cur===k&&f.src)return;f.dataset.cur=k;
-  if(!f.src){viloPreload(VMAP[k])}else if(!f.dataset.ready){f.dataset.pend=VMAP[k]}else{try{f.contentWindow.viloGo(VMAP[k]);f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){f.dataset.ready='';f.style.opacity=0;f.src='vilo.html?embed=1&v=16&tab='+VMAP[k]}}}
-function viloPreload(tab){const f=$('#vilo');if(!f||f.src)return;f.addEventListener('load',()=>{f.dataset.ready=1;try{if(f.dataset.pend){f.contentWindow.viloGo(f.dataset.pend);f.dataset.pend=''}f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){}requestAnimationFrame(()=>{f.style.opacity=1})});f.src='vilo.html?embed=1&v=16&tab='+(tab||'finance')}
+  if(!f.src){viloPreload(VMAP[k])}else if(!f.dataset.ready){f.dataset.pend=VMAP[k]}else{try{f.contentWindow.viloGo(VMAP[k]);f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){f.dataset.ready='';f.style.opacity=0;f.src='vilo.html?embed=1&v=17&tab='+VMAP[k]}}}
+function viloPreload(tab){const f=$('#vilo');if(!f||f.src)return;f.addEventListener('load',()=>{f.dataset.ready=1;try{if(f.dataset.pend){f.contentWindow.viloGo(f.dataset.pend);f.dataset.pend=''}f.contentWindow.viloTheme&&f.contentWindow.viloTheme()}catch(e){}requestAnimationFrame(()=>{f.style.opacity=1})});f.src='vilo.html?embed=1&v=17&tab='+(tab||'finance')}
 setTimeout(()=>{try{viloPreload('finance')}catch(e){}},600);
 function hideVilo(){const f=$('#vilo');if(f&&!f.hidden){f.hidden=true;document.body.style.overflow='';document.documentElement.style.overflow=''}}
 function viloSettings(){go('finanse');setTimeout(()=>{try{$('#vilo').contentWindow.viloSettings()}catch(e){flash('Otwórz Finanse i kliknij zębatkę')}},700)}
