@@ -198,6 +198,13 @@ html,body{overflow-x:hidden;overscroll-behavior:none}
 .mdot.dn{background:var(--mut)}
 .mmore{font-family:var(--mono);font-size:8px;color:var(--mut);line-height:1}
 .mgrid.anim{animation:rise .42s var(--ease) both}
+.mcell.sel{border-color:var(--acc2);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc2) 55%,transparent)}
+.wcol.sel{box-shadow:inset 0 0 0 1.5px var(--acc2)}
+.dpick{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;color:var(--mut);opacity:.75;cursor:pointer}
+.dpick svg{width:14px;height:14px}
+.dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;cursor:pointer;-webkit-appearance:none}
+.wdate{flex:none;width:auto;min-width:130px}
+.dpanel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.15);animation:rise .32s var(--ease) both}
 </style>
 </head>
 <body>
@@ -312,12 +319,18 @@ function parseGrocery(raw){let s=raw.trim(),qty='';let m;
   return{name:s,qty}}
 
 /* ---------- akcje ---------- */
-let tab='dzis',prevTab=null,wk=0,rwk=0,yearView=Math.max(2027,new Date().getFullYear()),newHabitDays=[1,2,3,4,5,6,0],showHabForm=false,lastMove=0,editWord=false,popId=null,pendingDrop=null,calExp=false,calAnim=false,calMoff=0,__wsync=false;
+let tab='dzis',prevTab=null,wk=0,rwk=0,yearView=Math.max(2027,new Date().getFullYear()),newHabitDays=[1,2,3,4,5,6,0],showHabForm=false,lastMove=0,editWord=false,popId=null,pendingDrop=null,calExp=false,calAnim=false,calMoff=0,calSel=null,__wsync=false;
 function commit(){save();render()}
 function addTask(raw,defDate){const p=parseNL(raw);if(!p.text)return null;const t={id:uid(),text:p.text,date:p.date||defDate||null,time:p.time,done:false,top:false};S.tasks.push(t);return t}
 function dump(){const ta=$('#dumpTxt');const parts=ta.value.split(/\n|;|,(?!\d)/).map(s=>s.trim()).filter(Boolean);if(!parts.length)return;
   let a=0,b=0;parts.forEach(p=>{const t=addTask(p,null);if(t)t.date?a++:b++});ta.value='';commit();flash(`${a} w kalendarz · ${b} na listę`)}
 function quickAdd(id,def){const i=document.getElementById(id);if(!i||!i.value.trim())return;addTask(i.value,def);commit();const n=document.getElementById(id);if(n)n.focus()}
+function plDate(ds){const p=ds.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long'})}
+function calAdd(){const i=$('#weekIn');if(!i||!i.value.trim())return;const d=calSel||T();const t=addTask(i.value,d);i.value='';commit();if(t)flash(t.date?'Dodane: '+plDate(t.date):'Dodane na listę');const n=$('#weekIn');if(n)n.focus()}
+function setSel(ds){calSel=ds||null;if(ds){const p=ds.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]),now=new Date();rwk=Math.round((monOf(d)-monOf(midnight()))/6048e5);calMoff=(p[0]*12+p[1]-1)-(now.getFullYear()*12+now.getMonth());}render()}
+function pickDay(ds){calSel=(calSel===ds&&calExp)?null:ds;render()}
+function moveTask(id,ds){const t=S.tasks.find(x=>x.id===id);if(!t||!ds)return;t.date=ds;pendingDrop=id;commit();flash('Przeniesione na '+plDate(ds))}
+function DP(t){return `<label class="dpick" title="Zmień datę" onclick="event.stopPropagation()">${I('calendar')}<input type="date" value="${t.date||T()}" onchange="moveTask('${t.id}',this.value)"></label>`}
 function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(t){t.done=!t.done;popId=t.done?id:null;commit()}}
 function delTask(id){const i=S.tasks.findIndex(x=>x.id===id);if(i<0)return;const removed=S.tasks[i];S.tasks.splice(i,1);commit();showUndo('Usunięto zadanie',()=>{S.tasks.splice(Math.min(i,S.tasks.length),0,removed);commit();});}
 function toToday(id){const t=S.tasks.find(x=>x.id===id);if(t){t.date=T();commit()}}
@@ -570,8 +583,8 @@ function vReview(){const mid=midnight(),today=T(),mon=addDays(monOf(mid),rwk*7),
     <div class="emo" style="flex-wrap:wrap">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button class="${R.score===i?'on':''}" style="font-size:14px;font-family:var(--mono);min-width:34px" onclick="setReview('${wkey}','score',${i})">${i}</button>`).join('')}</div>
     <div class="mut" style="margin-top:10px">${R.score?R.score>=8?'Mocny tydzień. Powtórz to.':R.score>=5?'Solidnie. Jedna poprawka i będzie lepiej.':'Słaby tydzień się zdarza. Ważne, że go rozliczyłeś.':'Oceń szczerze, nikt nie patrzy.'}</div></section>
   <section class="card s4">${H('calendar-days','Kalendarz',calExp?'miesiąc':'ten tydzień')}
-    <div class="flex" style="margin-bottom:12px"><input id="weekIn" placeholder="Pisz jak mówisz: dentysta wtorek 16:00 · urodziny Filipa 14.01" onkeydown="if(event.key==='Enter')quickAdd('weekIn',T())"><button class="pri" onclick="quickAdd('weekIn',T())">${I('plus')} Dodaj</button><button class="ghost" onclick="toggleCal()" style="margin-left:auto">${calExp?I('calendar-range')+' Tydzień':I('calendar-days')+' Miesiąc'}</button></div>
-    ${calExp?'':`<p class="mut" style="margin:-2px 0 10px;font-size:12px">Przytrzymaj zadanie i przeciągnij na inny dzień, aby zmienić termin.</p>`}
+    <div class="flex" style="margin-bottom:12px"><input id="weekIn" placeholder="Co? np. odczulanie Julii 10:00" onkeydown="if(event.key==='Enter')calAdd()"><input id="weekDate" class="wdate" type="date" value="${calSel||today}" onchange="setSel(this.value)"><button class="pri" onclick="calAdd()">${I('plus')} Dodaj</button><button class="ghost" onclick="toggleCal()" style="margin-left:auto">${calExp?I('calendar-range')+' Tydzień':I('calendar-days')+' Miesiąc'}</button></div>
+    ${calExp?'':`<p class="mut" style="margin:-2px 0 10px;font-size:12px">Wybierz datę obok pola albo kliknij dzień. Termin zmienisz ikonką ${I('calendar')} przy zadaniu lub przeciągając.</p>`}
     ${calExp?monthGrid():weekGrid(mon,today)}</section>`}
 function vGroceries(){const left=S.groceries.filter(g=>!g.done).length,bought=S.groceries.length-left;
   const cats=GCATS.map(([k,l,ic])=>{const its=S.groceries.filter(g=>g.cat===k).sort((a,b)=>a.done-b.done);if(!its.length)return'';
@@ -598,18 +611,19 @@ function moodAvg(){const v=[];for(let i=0;i<7;i++){const m=S.mood[ymd(addDays(mi
   if(v.length<2)return'Zaznaczaj codziennie, pokażę średnią z tygodnia.';const a=v.reduce((x,y)=>x+y,0)/v.length;return`Średnio z 7 dni: ${a.toFixed(1)}/5${a<2.5?' · ciężki tydzień, pogadaj z kimś':''}`}
 
 function weekGrid(mon,today){let c='';for(let i=0;i<7;i++){const d=addDays(mon,i),ds=ymd(d),ts=S.tasks.filter(t=>t.date===ds).sort(byTime);
-  c+=`<div class="wcol ${ds===today?'td':''}" data-date="${ds}"><h4>${DS[d.getDay()].toUpperCase()} ${d.getDate()}<small>${ts.length?ts.filter(t=>t.done).length+'/'+ts.length:''}</small></h4>
-  ${ts.map(t=>`<div class="wt ${t.done?'done':''}" data-id="${t.id}">${CK(t.done,`toggleTask('${t.id}')`,t.id)}<span class="t">${t.time?`<span class="tm">${t.time}</span> `:''}${esc(t.text)}</span><button class="x" style="font-size:12px" onclick="delTask('${t.id}')">${I('x')}</button></div>`).join('')||'<div class="empty" style="font-size:12px">—</div>'}</div>`;}
+  c+=`<div class="wcol ${ds===today?'td':''} ${ds===calSel?'sel':''}" data-date="${ds}"><h4 onclick="pickDay('${ds}')" style="cursor:pointer">${DS[d.getDay()].toUpperCase()} ${d.getDate()}<small>${ts.length?ts.filter(t=>t.done).length+'/'+ts.length:''}</small></h4>
+  ${ts.map(t=>`<div class="wt ${t.done?'done':''}" data-id="${t.id}">${CK(t.done,`toggleTask('${t.id}')`,t.id)}<span class="t">${t.time?`<span class="tm">${t.time}</span> `:''}${esc(t.text)}</span>${DP(t)}<button class="x" style="font-size:12px" onclick="delTask('${t.id}')">${I('x')}</button></div>`).join('')||'<div class="empty" style="font-size:12px">—</div>'}</div>`;}
   return `<div class="week">${c}</div>`;}
-function toggleCal(){calExp=!calExp;if(calExp){const mw=addDays(monOf(midnight()),rwk*7),now=new Date();calMoff=(mw.getFullYear()*12+mw.getMonth())-(now.getFullYear()*12+now.getMonth());}render();}
+function toggleCal(){calExp=!calExp;if(calExp&&calSel){const p=calSel.split('-').map(Number),now=new Date();calMoff=(p[0]*12+p[1]-1)-(now.getFullYear()*12+now.getMonth());}else if(calExp){const mw=addDays(monOf(midnight()),rwk*7),now=new Date();calMoff=(mw.getFullYear()*12+mw.getMonth())-(now.getFullYear()*12+now.getMonth());}render();}
 function monthGrid(){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+calMoff);const y=base.getFullYear(),m=base.getMonth(),today=T();
   const startDow=(new Date(y,m,1).getDay()+6)%7,daysIn=new Date(y,m+1,0).getDate();
   const H2=['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(d=>`<div class="mg-h">${d}</div>`).join('');
   let cells='';for(let i=0;i<startDow;i++)cells+='<div class="mcell other"></div>';
   for(let d=1;d<=daysIn;d++){const ds=ymd(new Date(y,m,d)),ts=S.tasks.filter(t=>t.date===ds),dots=ts.slice(0,4).map(t=>`<i class="mdot${t.done?' dn':''}"></i>`).join('');
-    cells+=`<div class="mcell${ds===today?' today':''}" onclick="jumpDay('${ds}')"><span class="d">${d}</span><span class="mdots">${dots}</span>${ts.length>4?`<span class="mmore">+${ts.length-4}</span>`:''}</div>`;}
-  return `<div class="flex" style="justify-content:center;gap:14px;margin-bottom:12px"><button class="ghost rnd" onclick="calMoff--;render()">${I('chevron-left')}</button><b style="font-family:var(--disp);font-size:24px;letter-spacing:.02em;min-width:150px;text-align:center">${MSH[m]} ${y}</b><button class="ghost rnd" onclick="calMoff++;render()">${I('chevron-right')}</button></div><div class="mgrid anim">${H2}${cells}</div>`;}
-function jumpDay(ds){const p=ds.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);rwk=Math.round((monOf(d)-monOf(midnight()))/6048e5);calExp=false;render();}
+    cells+=`<div class="mcell${ds===today?' today':''}${ds===calSel?' sel':''}" onclick="pickDay('${ds}')"><span class="d">${d}</span><span class="mdots">${dots}</span>${ts.length>4?`<span class="mmore">+${ts.length-4}</span>`:''}</div>`;}
+  return `<div class="flex" style="justify-content:center;gap:14px;margin-bottom:12px"><button class="ghost rnd" onclick="calMoff--;render()">${I('chevron-left')}</button><b style="font-family:var(--disp);font-size:24px;letter-spacing:.02em;min-width:150px;text-align:center">${MSH[m]} ${y}</b><button class="ghost rnd" onclick="calMoff++;render()">${I('chevron-right')}</button></div><div class="mgrid anim">${H2}${cells}</div>${dayPanel()}`;}
+function dayPanel(){if(!calSel)return '';const ts=S.tasks.filter(t=>t.date===calSel).sort(byTime);return `<div class="dpanel"><div class="flex" style="margin-bottom:6px"><b>${(x=>x[0].toUpperCase()+x.slice(1))(plDate(calSel))}</b><button class="ghost" style="margin-left:auto;padding:4px 10px;font-size:12px" onclick="jumpDay('${calSel}')">Pokaż tydzień ${I('arrow-right')}</button></div>${ts.map(t=>`<div class="wt ${t.done?'done':''}" data-id="${t.id}">${CK(t.done,`toggleTask('${t.id}')`,t.id)}<span class="t">${t.time?`<span class="tm">${t.time}</span> `:''}${esc(t.text)}</span>${DP(t)}<button class="x" style="font-size:12px" onclick="delTask('${t.id}')">${I('x')}</button></div>`).join('')||'<div class="empty" style="font-size:12px">Nic tego dnia. Wpisz wyżej i Dodaj.</div>'}</div>`}
+function jumpDay(ds){const p=ds.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);rwk=Math.round((monOf(d)-monOf(midnight()))/6048e5);calExp=false;calSel=ds;render();}
 const TABS=[['dzis','sun','Dziś'],['nawyki','repeat','Nawyki'],['cele','target','Cele'],['przeglad','clipboard-check','Przegląd'],['zakupy','shopping-cart','Zakupy'],['finanse','wallet','Finanse'],['dieta','utensils','Dieta'],['trening','dumbbell','Trening'],['ja','user','Ja']];
 function render(){
   {const tabsEl=$('#tabs');if(!tabsEl.dataset.built){tabsEl.dataset.built='1';tabsEl.innerHTML='<div class="tab-ind"></div>'+TABS.map(([k,ic,l])=>`<button data-k="${k}" onclick="go('${k}')">${I(ic)}${l}</button>`).join('');}tabsEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===tab));}
